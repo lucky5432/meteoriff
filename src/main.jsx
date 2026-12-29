@@ -511,16 +511,6 @@ function App() {
         </div>
         <div className="speech-card"><Sparkles size={17}/><p>{city.sky==="rain"?tr.rain:city.sky==="snow"?tr.snow:tr.sunny}</p></div>
         <Mascot sky={city.sky}/>
-        <button type="button" className="soundtrack-teaser" onClick={()=>navigate("music")} aria-label={language==="EN"?"Explore the weather soundtrack":"Wetter-Soundtrack entdecken"}>
-          <span className="teaser-art"><img src={track.cover} alt="" loading="eager"/><span className="teaser-art-glow"/></span>
-          <span className="teaser-copy">
-            <span className="teaser-eyebrow"><span className="teaser-live-dot"/> {language==="EN"?"MADE FOR THIS SKY":"FÜR DIESEN HIMMEL GEMACHT"}</span>
-            <strong>{language==="EN"?"Your weather. Your soundtrack.":"Dein Wetter. Dein Soundtrack."}</strong>
-            <span className="teaser-track">{track.title}</span>
-            <span className="teaser-cta">{language==="EN"?"EXPLORE SOUND WORLDS":"SOUNDWELTEN ENTDECKEN"} <span aria-hidden="true">↗</span></span>
-          </span>
-          <span className="teaser-wave" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/></span>
-        </button>
         <div className="forecast-strip"><div className="strip-title">{tr.hourly}</div>{forecast.map((f,i)=><div className={i===0?"forecast-item current":"forecast-item"} key={f.t}><small>{f.t}</small>{iconFor(f.k)}<strong>{f.v}°</strong></div>)}</div>
         <div className="week-strip"><div className="strip-title">{tr.days}</div>{(weatherDays.length ? weatherDays : tr.weekDays.map((d,i)=>({label:d,max:city.temp+2-i,min:city.temp-5-i,sky:i===2?"rain":i===1?"cloudsun":"sun"}))).map((d,i)=><div className="week-item" key={d.label+i}><small>{d.label}</small>{iconFor(d.sky)}<strong>{d.max}°</strong><span>{d.min}°</span></div>)}</div>
       </div>
