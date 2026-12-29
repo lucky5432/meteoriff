@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Cloud, CloudRain, CloudSun, Globe2, Headphones, Heart, MapPin, Moon, Music2, Pause, Play, Search, Share2, Shuffle, SkipBack, SkipForward, Sun, Wind, Droplets, Smile, Sparkles, Volume2 } from "lucide-react";
 import "./style.css";
@@ -160,6 +160,10 @@ function FullPage({ route, language, city, setCity, forecast, weatherDays, weath
 function MusicLibrary({ language, city, selectedTrackId, onSelectTrack }) {
   const audioRef = React.useRef(null);
   const [playing, setPlaying] = useState(false);
+  const homeAudioRef = useRef(null);
+  const audioUnlockedRef = useRef(false);
+  const [homePlaying, setHomePlaying] = useState(false);
+  const [audioNeedsTap, setAudioNeedsTap] = useState(true);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(0.75);
@@ -277,10 +281,19 @@ function App() {
 
         const current = data.current;
         const conditionText = current.condition?.text || "Unbekannt";
-        const sky = current.snow_cm > 0 ? "snow"
-          : current.precip_mm > 0 ? "rain"
+        const conditionLower = conditionText.toLowerCase();
+        const sky = current.snow_cm > 0 || conditionLower.includes("snow") || conditionLower.includes("schnee") ? "snow"
+          : conditionLower.includes("thunder") || conditionLower.includes("gewitter") ? "rain"
+          : current.precip_mm > 0 || conditionLower.includes("rain") || conditionLower.includes("regen") || conditionLower.includes("drizzle") ? "rain"
           : current.cloud > 65 ? "cloud"
           : "sunny";
+        const weatherTrackId = conditionLower.includes("thunder") || conditionLower.includes("gewitter") ? "thunderbolt"
+          : sky === "snow" ? "frozen"
+          : sky === "rain" ? "rainfall"
+          : (current.is_day === 0) ? "afterdark"
+          : current.temp_c >= 30 ? "summer"
+          : sky === "cloud" ? "above"
+          : "sunrise";
         setCity(previous => ({
           ...previous,
           country: data.location?.country || previous.country,
@@ -289,7 +302,8 @@ function App() {
           condition: conditionText,
           wind: Math.round(current.wind_kph),
           humidity: current.humidity,
-          sky
+          sky,
+          weatherTrackId
         }));
 
         const now = Math.floor(Date.now() / 1000);
@@ -320,7 +334,50 @@ function App() {
     loadWeather();
     return () => { cancelled = true; };
   }, [city.name, language]);
-  const track = tracks[city.sky];
+  const track = musicLibrary.find(item => item.id === (city.weatherTrackId || tracks[city.sky]?.id)) || tracks[city.sky];
+  useEffect(() => {
+    const audio = homeAudioRef.current;
+    if (!audio || !track?.file) return;
+    audio.pause();
+    audio.src = track.file;
+    audio.load();
+    setHomePlaying(false);
+    if (audioUnlockedRef.current) {
+      audio.play().then(() => setHomePlaying(true)).catch(() => {
+        setHomePlaying(false);
+        setAudioNeedsTap(true);
+      });
+    } else {
+      audio.play().then(() => {
+        audioUnlockedRef.current = true;
+        setHomePlaying(true);
+        setAudioNeedsTap(false);
+      }).catch(() => {
+        setHomePlaying(false);
+        setAudioNeedsTap(true);
+      });
+    }
+  }, [track?.file]);
+
+  const toggleHomePlayback = async () => {
+    const audio = homeAudioRef.current;
+    if (!audio) return;
+    audioUnlockedRef.current = true;
+    try {
+      if (audio.paused) {
+        await audio.play();
+        setHomePlaying(true);
+        setAudioNeedsTap(false);
+      } else {
+        audio.pause();
+        setHomePlaying(false);
+      }
+    } catch (_) {
+      setHomePlaying(false);
+      setAudioNeedsTap(true);
+    }
+  };
+
   const navKeys = ["home","weather","music","cities","mood"];
   useEffect(() => {
     const onPop = () => {
@@ -354,6 +411,7 @@ function App() {
       <div className="top-actions"><button className="language" onClick={()=>setLanguage(language==="DE"?"EN":"DE")} aria-label="Change language"><Globe2 size={16}/>{language}⌄</button><button className="icon-button" onClick={()=>setShowSearch(!showSearch)} aria-label="Stadt suchen"><Search/></button></div>
     </header>
 
+    {route === "home" && <audio ref={homeAudioRef} loop preload="auto" onEnded={()=>setHomePlaying(false)} onError={()=>setHomePlaying(false)} />}
     {route === "home" && showSearch && <div className="search-popover"><Search size={18}/><input autoFocus value={query} onChange={e=>setQuery(e.target.value)} placeholder={tr.search}/><button onClick={()=>setShowSearch(false)}>{tr.close}</button>{query && <div className="search-results">{filtered.map(c=><button key={c.name} onClick={()=>chooseCity(c)}>{c.name}, {tr.countries[c.country] || c.country}</button>)}{filtered.length===0&&<p>{tr.noCity}</p>}</div>}</div>}
 
     {route === "home" && <section className={`hero hero-${city.sky}`}>
@@ -370,10 +428,10 @@ function App() {
         <Mascot sky={city.sky}/>
         <div className="music-card">
           <div className="album-art"><div className="album-sun"/><div className="album-horizon"/></div>
-          <div className="track-info"><strong>{track.title}</strong><small>{track.subtitle}</small><div className="progress"><span/></div></div>
+          <div className="track-info"><strong>{track.title}</strong><small>{track.mood ? track.mood.toUpperCase() : track.subtitle}</small><div className="progress"><span/></div></div>
           <button className="heart" onClick={()=>setLiked(!liked)} aria-label="Favorit"><Heart fill={liked?"currentColor":"none"} color={liked?"#ff82bc":"currentColor"}/></button>
-          <div className="player-controls"><button aria-label="Zufällige Stadt" onClick={()=>chooseCity(cities[Math.floor(Math.random()*cities.length)])}><Shuffle/></button><button aria-label="Vorherige Stadt" onClick={()=>chooseCity(cities[(cities.indexOf(city)+cities.length-1)%cities.length])}><SkipBack/></button><button className="play-button" onClick={()=>navigate("music")} aria-label="Musik öffnen"><Play fill="currentColor"/></button><button aria-label="Nächste Stadt" onClick={()=>chooseCity(cities[(cities.indexOf(city)+1)%cities.length])}><SkipForward/></button><button aria-label="Lautstärke-Info" onClick={()=>navigate("music")}><Volume2/></button></div>
-          <span className="track-time">0:42 / {track.time}</span>
+          <div className="player-controls"><button aria-label="Zufällige Stadt" onClick={()=>chooseCity(cities[Math.floor(Math.random()*cities.length)])}><Shuffle/></button><button aria-label="Vorherige Stadt" onClick={()=>chooseCity(cities[(cities.indexOf(city)+cities.length-1)%cities.length])}><SkipBack/></button><button className="play-button" onClick={toggleHomePlayback} aria-label={homePlaying ? (language==="EN"?"Pause soundtrack":"Soundtrack pausieren") : (language==="EN"?"Play soundtrack":"Soundtrack abspielen")}>{homePlaying ? <Pause fill="currentColor"/> : <Play fill="currentColor"/>}</button><button aria-label="Nächste Stadt" onClick={()=>chooseCity(cities[(cities.indexOf(city)+1)%cities.length])}><SkipForward/></button><button aria-label="Lautstärke-Info" onClick={()=>navigate("music")}><Volume2/></button></div>
+          <span className="track-time">{audioNeedsTap ? (language==="EN" ? "Tap play to enable sound" : "Tippe auf Play für Sound") : (homePlaying ? (language==="EN" ? "NOW PLAYING" : "LÄUFT AUTOMATISCH") : (language==="EN" ? "PAUSED" : "PAUSIERT"))}</span>
         </div>
         <div className="forecast-strip"><div className="strip-title">{tr.hourly}</div>{forecast.map((f,i)=><div className={i===0?"forecast-item current":"forecast-item"} key={f.t}><small>{f.t}</small>{iconFor(f.k)}<strong>{f.v}°</strong></div>)}</div>
         <div className="week-strip"><div className="strip-title">{tr.days}</div>{(weatherDays.length ? weatherDays : tr.weekDays.map((d,i)=>({label:d,max:city.temp+2-i,min:city.temp-5-i,sky:i===2?"rain":i===1?"cloudsun":"sun"}))).map((d,i)=><div className="week-item" key={d.label+i}><small>{d.label}</small>{iconFor(d.sky)}<strong>{d.max}°</strong><span>{d.min}°</span></div>)}</div>
