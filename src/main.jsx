@@ -95,6 +95,7 @@ const featuredCities = [
 
 function FullPage({ route, language, city, setCity, forecast, weatherDays, weatherLoading, weatherError, moodMessages, moodIndex, setMoodIndex, onBack, onSelectCity }) {
   const [selectedTrackId, setSelectedTrackId] = useState(tracks[city.sky]?.id || "sunrise");
+  const [chosenMood, setChosenMood] = useState("bright");
   const [cityQuery, setCityQuery] = useState("");
   const [cityResults, setCityResults] = useState([]);
   const [citySearching, setCitySearching] = useState(false);
@@ -153,8 +154,19 @@ function FullPage({ route, language, city, setCity, forecast, weatherDays, weath
   return <section className="content-page">
     <button className="page-back" onClick={onBack}><span aria-hidden="true">←</span> {language === "EN" ? "Back" : "Zurück"}</button>
     <div className="page-heading"><span className="eyebrow">{en?"A LITTLE DAILY MAGIC":"TÄGLICH EIN KLEINES WUNDER"}</span><h1>{en?"Your mood. Your forecast.":"Dein Mood. Dein Wetter."}</h1><p>{en?"A small thought for whatever the sky brings today.":"Ein kleiner Gedanke – ganz gleich, was der Himmel heute bringt."}</p></div>
-    <div className="daily-mood-card"><Sparkles/><span className="eyebrow">{en?"TODAY'S METEORIFF THOUGHT":"DER METEORIFF-GEDANKE"}</span><blockquote>“{moodMessages[moodIndex]}”</blockquote><button onClick={()=>setMoodIndex((moodIndex+1)%moodMessages.length)}>{en?"Give me another":"Noch ein Gedanke"} <span>↗</span></button></div>
-    <h2>{en?"The mood follows the weather":"Die Stimmung folgt dem Wetter"}</h2><div className="mood-grid"><div className="sound-card"><span className="sound-art sound-sunny"><Sun/></span><strong>{en?"Sunny energy":"Sonnenenergie"}</strong><small>{en?"Make room for joy.":"Mach Platz für Freude."}</small></div><div className="sound-card"><span className="sound-art sound-rain"><CloudRain/></span><strong>{en?"Rainy reset":"Regen-Neustart"}</strong><small>{en?"Slow down and breathe.":"Werde langsamer und atme."}</small></div><div className="sound-card"><span className="sound-art sound-snow"><Moon/></span><strong>{en?"Quiet moments":"Stille Momente"}</strong><small>{en?"Find beauty in the calm.":"Finde Schönes in der Ruhe."}</small></div></div>
+    <div className="mood-orbit">
+      <div className="mood-orbit-top"><span className="eyebrow">{en?"YOUR MOMENT, YOUR WAY":"DEIN MOMENT, DEIN GEFÜHL"}</span><span className="mood-live-dot"/> <small>{en?"MOOD CHECK-IN":"STIMMUNGS-CHECK-IN"}</small></div>
+      <h2>{en?"How are you feeling right now?":"Wie fühlst du dich gerade?"}</h2>
+      <p>{en?"Pick the feeling closest to you. METEORIFF will shape a little moment around it.":"Wähle das Gefühl, das gerade am besten passt. METEORIFF gestaltet daraus deinen kleinen Moment."}</p>
+      <div className="mood-choices">
+        {[{id:"bright",emoji:"☀️",de:"Leicht & glücklich",en:"Bright & happy",subde:"Lass die gute Energie weiterziehen.",suben:"Let the good energy carry you.",thoughtde:"Heute darf sich Leichtigkeit gross anfühlen.",thoughten:"Let lightness take up space today.",track:"Sunrise Above the Clouds"},{id:"calm",emoji:"🌊",de:"Ruhig & gelassen",en:"Calm & peaceful",subde:"Atme durch und komm bei dir an.",suben:"Breathe out and settle in.",thoughtde:"Du musst nicht alles heute lösen. Ein ruhiger Moment reicht.",thoughten:"You don't have to solve it all today. One calm moment is enough.",track:"Above the Sky"},{id:"blue",emoji:"🌧️",de:"Nachdenklich",en:"A little reflective",subde:"Auch leise Tage haben ihren Wert.",suben:"Quiet days have their own kind of beauty.",thoughtde:"Du darfst langsam sein. Auch das ist ein Weg nach vorn.",thoughten:"You are allowed to move slowly. That is still moving forward.",track:"Rainfall Memories"},{id:"bold",emoji:"⚡",de:"Voller Energie",en:"Full of energy",subde:"Nutze den Schwung für etwas Schönes.",suben:"Use that spark for something good.",thoughtde:"Deine Energie ist heute der Anfang von etwas Gutem.",thoughten:"Your energy can be the beginning of something good.",track:"Thunderbolt"},{id:"dreamy",emoji:"🌙",de:"Müde & verträumt",en:"Sleepy & dreamy",subde:"Mach es dir leicht und gemütlich.",suben:"Keep it soft and easy.",thoughtde:"Nicht jeder Tag muss laut sein, um besonders zu sein.",thoughten:"Not every day has to be loud to be special.",track:"After Dark"}].map(m=><button className={"mood-choice "+(chosenMood===m.id?"selected":"")} onClick={()=>setChosenMood(m.id)} key={m.id}><span className="mood-choice-emoji">{m.emoji}</span><strong>{en?m.en:m.de}</strong><small>{en?m.suben:m.subde}</small></button>)}
+      </div>
+      <div className="mood-result">
+        <div><span className="eyebrow">{en?"YOUR METEORIFF MOMENT":"DEIN METEORIFF-MOMENT"}</span><p>{({bright:en?"Let lightness take up space today.":"Heute darf sich Leichtigkeit gross anfühlen.",calm:en?"You don't have to solve it all today. One calm moment is enough.":"Du musst nicht alles heute lösen. Ein ruhiger Moment reicht.",blue:en?"You are allowed to move slowly. That is still moving forward.":"Du darfst langsam sein. Auch das ist ein Weg nach vorn.",bold:en?"Your energy can be the beginning of something good.":"Deine Energie ist heute der Anfang von etwas Gutem.",dreamy:en?"Not every day has to be loud to be special.":"Nicht jeder Tag muss laut sein, um besonders zu sein."})[chosenMood]}</p></div>
+        <div className="mood-result-track"><Music2/><span>{en?"SOUNDTRACK MATCH":"PASSENDER SOUNDTRACK"}</span><strong>{({bright:"Sunrise Above the Clouds",calm:"Above the Sky",blue:"Rainfall Memories",bold:"Thunderbolt",dreamy:"After Dark"})[chosenMood]}</strong></div>
+      </div>
+    </div>
+    <div className="daily-mood-card"><Sparkles/><span className="eyebrow">{en?"A THOUGHT FOR TODAY":"EIN GEDANKE FÜR HEUTE"}</span><blockquote>“{moodMessages[moodIndex]}”</blockquote><button onClick={()=>setMoodIndex((moodIndex+1)%moodMessages.length)}>{en?"Surprise me with another":"Neuer Gedanke"} <span>↗</span></button></div>
   </section>;
 }
 
