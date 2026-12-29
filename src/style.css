@@ -371,3 +371,11 @@ footer{display:flex;justify-content:space-between;gap:15px;padding:19px 5%;color
 .rain-mascot-headphones:before,.rain-mascot-headphones:after{content:"";position:absolute;top:55px;width:20px;height:38px;border-radius:9px;background:linear-gradient(90deg,#142237,#6e879d,#142237);border:2px solid #192b43}
 .rain-mascot-headphones:before{left:-14px}.rain-mascot-headphones:after{right:-14px}
 @keyframes rainMascotDrop{0%,100%{transform:translateY(0) rotate(18deg);opacity:.65}50%{transform:translateY(9px) rotate(18deg);opacity:1}}
+
+
+/* HilltopAds in-content banner placement */
+.ad-placement{width:min(calc(100% - 36px),980px);margin:30px auto 18px;padding:14px 16px 18px;border:1px solid rgba(139,173,211,.16);border-radius:16px;background:rgba(10,27,52,.56);box-sizing:border-box;overflow:hidden}
+.ad-placement-label{display:block;margin-bottom:10px;color:#8298b8;font-size:9px;font-weight:700;letter-spacing:1.4px;text-align:center}
+.hilltop-banner-slot{display:flex;justify-content:center;align-items:center;width:100%;min-height:100px;overflow:hidden}
+.hilltop-banner-slot iframe,.hilltop-banner-slot img{max-width:100%!important}
+@media(max-width:600px){.ad-placement{width:calc(100% - 24px);margin:22px auto 14px;padding:12px 10px 14px;border-radius:12px}.hilltop-banner-slot{min-height:100px}}
