@@ -11,11 +11,22 @@ const cities = [
 ];
 
 const tracks = {
-  sunny: { title: "Sunny Vibes", subtitle: "METEORIFF ORIGINAL", time: "3:28" },
-  rain: { title: "Rainy Day", subtitle: "SOFT LO-FI MOMENTS", time: "4:02" },
-  cloud: { title: "Cloud Nine", subtitle: "FLOAT ABOVE IT ALL", time: "3:46" },
-  snow: { title: "Winter Dreams", subtitle: "A QUIET ESCAPE", time: "3:51" }
+  sunny: { id: "sunrise", title: "Sunrise Above the Clouds", subtitle: "SUNRISE · MELODIC HOUSE", file: "/music/SUNRISE-ABOVE-THE-CLOUDS.mp3" },
+  rain: { id: "rainfall", title: "Rainfall Memories", subtitle: "RAIN · ATMOSPHERIC CHILL", file: "/music/RAINFALL-MEMORIES.mp3" },
+  cloud: { id: "above", title: "Above the Sky", subtitle: "CLOUDS · DREAMY PROGRESSIVE", file: "/music/ABOVE-THE-SKY.mp3" },
+  snow: { id: "frozen", title: "Frozen Kingdom", subtitle: "SNOW · CINEMATIC AMBIENT", file: "/music/FROZEN-KINGDOM.mp3" }
 };
+
+const musicLibrary = [
+  { id: "sunrise", title: "Sunrise Above the Clouds", mood: "Sunshine", file: "/music/SUNRISE-ABOVE-THE-CLOUDS.mp3" },
+  { id: "rainfall", title: "Rainfall Memories", mood: "Rain", file: "/music/RAINFALL-MEMORIES.mp3" },
+  { id: "thunderbolt", title: "Thunderbolt", mood: "Thunderstorm", file: "/music/THUNDERBOLT.mp3" },
+  { id: "frozen", title: "Frozen Kingdom", mood: "Snow & Ice", file: "/music/FROZEN-KINGDOM.mp3" },
+  { id: "above", title: "Above the Sky", mood: "Cloudy skies", file: "/music/ABOVE-THE-SKY.mp3" },
+  { id: "summer", title: "Summer Pulse", mood: "Summer & Heat", file: "/music/SUMMER-PULSE.mp3" },
+  { id: "afterdark", title: "After Dark", mood: "Night", file: "/music/AFTER-DARK.mp3" },
+  { id: "rainbow", title: "Rainbow Horizon", mood: "After the rain", file: "/music/RAINBOW-HORIZON.mp3" }
+];
 
 
 const copy = {
@@ -82,7 +93,7 @@ const featuredCities = [
   {name:"Rio de Janeiro",country:"Brazil"},{name:"Toronto",country:"Canada"}
 ];
 
-function FullPage({ route, language, city, setCity, forecast, weatherDays, weatherLoading, weatherError, moodMessages, moodIndex, setMoodIndex, onBack, onSelectCity }) {
+function FullPage({ route, language, city, setCity, forecast, weatherDays, weatherLoading, weatherError, moodMessages, moodIndex, setMoodIndex, onBack, onSelectCity }) {\n  const [selectedTrackId, setSelectedTrackId] = useState(tracks[city.sky]?.id || "sunrise");
   const [cityQuery, setCityQuery] = useState("");
   const [cityResults, setCityResults] = useState([]);
   const [citySearching, setCitySearching] = useState(false);
@@ -134,9 +145,8 @@ function FullPage({ route, language, city, setCity, forecast, weatherDays, weath
   if (route === "music") return <section className="content-page">
     <button className="page-back" onClick={onBack}><span aria-hidden="true">←</span> {language === "EN" ? "Back" : "Zurück"}</button>
     <div className="page-heading"><span className="eyebrow">METEORIFF SOUND</span><h1>{en?"A soundtrack for every sky.":"Jeder Himmel hat seinen Sound."}</h1><p>{en?"Discover original music moods inspired by weather, seasons and the moment.":"Entdecke Musikstimmungen inspiriert von Wetter, Jahreszeiten und dem Moment."}</p></div>
-    <div className="music-feature"><div className="music-feature-art"><div className="feature-sun"/></div><div><span className="eyebrow">{en?"YOUR WEATHER MOOD":"DEIN WETTER-MOOD"}</span><h2>{tracks[city.sky].title}</h2><p>{en?"A soundtrack concept matched to the current weather in":"Ein Soundtrack-Konzept passend zum aktuellen Wetter in"} {city.name}.</p><span className="coming-soon">{en?"AUDIO PLAYER COMING SOON":"AUDIO-PLAYER FOLGT"}</span></div></div>
-    <h2>{en?"Sound moods":"Soundwelten"}</h2><div className="mood-grid">{Object.entries(tracks).map(([key,track])=><div className="sound-card" key={key}><span className={"sound-art sound-"+key}><Music2/></span><strong>{track.title}</strong><small>{track.subtitle}</small><span className="page-muted">{en?"Original track planned":"Original-Track geplant"}</span></div>)}</div>
-    <p className="page-note">{en?"The music player is not active yet. No track is presented as playable until its audio file and playback controls are connected.":"Der Musikplayer ist noch nicht aktiv. Es wird kein Titel als abspielbar dargestellt, bevor Audiodatei und Wiedergabe verbunden sind."}</p>
+    <MusicLibrary language={language} city={city} selectedTrackId={selectedTrackId} onSelectTrack={setSelectedTrackId}/>
+  </section>;
   </section>;
 
   return <section className="content-page">
@@ -144,6 +154,83 @@ function FullPage({ route, language, city, setCity, forecast, weatherDays, weath
     <div className="page-heading"><span className="eyebrow">{en?"A LITTLE DAILY MAGIC":"TÄGLICH EIN KLEINES WUNDER"}</span><h1>{en?"Your mood. Your forecast.":"Dein Mood. Dein Wetter."}</h1><p>{en?"A small thought for whatever the sky brings today.":"Ein kleiner Gedanke – ganz gleich, was der Himmel heute bringt."}</p></div>
     <div className="daily-mood-card"><Sparkles/><span className="eyebrow">{en?"TODAY'S METEORIFF THOUGHT":"DER METEORIFF-GEDANKE"}</span><blockquote>“{moodMessages[moodIndex]}”</blockquote><button onClick={()=>setMoodIndex((moodIndex+1)%moodMessages.length)}>{en?"Give me another":"Noch ein Gedanke"} <span>↗</span></button></div>
     <h2>{en?"The mood follows the weather":"Die Stimmung folgt dem Wetter"}</h2><div className="mood-grid"><div className="sound-card"><span className="sound-art sound-sunny"><Sun/></span><strong>{en?"Sunny energy":"Sonnenenergie"}</strong><small>{en?"Make room for joy.":"Mach Platz für Freude."}</small></div><div className="sound-card"><span className="sound-art sound-rain"><CloudRain/></span><strong>{en?"Rainy reset":"Regen-Neustart"}</strong><small>{en?"Slow down and breathe.":"Werde langsamer und atme."}</small></div><div className="sound-card"><span className="sound-art sound-snow"><Moon/></span><strong>{en?"Quiet moments":"Stille Momente"}</strong><small>{en?"Find beauty in the calm.":"Finde Schönes in der Ruhe."}</small></div></div>
+  </section>;
+}
+
+function MusicLibrary({ language, city, selectedTrackId, onSelectTrack }) {
+  const audioRef = React.useRef(null);
+  const [playing, setPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [volume, setVolume] = useState(0.75);
+  const [audioError, setAudioError] = useState(false);
+  const en = language === "EN";
+  const recommended = tracks[city.sky]?.id || "sunrise";
+  const active = musicLibrary.find(track => track.id === selectedTrackId) || musicLibrary[0];
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.pause();
+    audio.src = active.file;
+    audio.load();
+    setCurrentTime(0);
+    setDuration(0);
+    setPlaying(false);
+    setAudioError(false);
+  }, [active.id]);
+
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = volume;
+  }, [volume]);
+
+  const togglePlayback = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    try {
+      if (audio.paused) { await audio.play(); setPlaying(true); }
+      else { audio.pause(); setPlaying(false); }
+    } catch (_) { setAudioError(true); setPlaying(false); }
+  };
+  const formatTime = value => {
+    if (!Number.isFinite(value)) return "0:00";
+    return Math.floor(value / 60) + ":" + String(Math.floor(value % 60)).padStart(2, "0");
+  };
+  const chooseTrack = id => {
+    onSelectTrack(id);
+    if (audioRef.current) { audioRef.current.pause(); setPlaying(false); }
+  };
+
+  return <section className="meteoriff-music-library">
+    <div className="page-heading"><span className="eyebrow">METEORIFF ORIGINAL SOUNDTRACK</span><h1>{en ? "A soundtrack for every sky." : "Jeder Himmel hat seinen Sound."}</h1><p>{en ? "Eight original instrumentals, matched to weather and mood." : "Acht eigene Instrumentals – passend zu Wetter und Stimmung."}</p></div>
+    <div className="music-feature">
+      <div className="music-feature-art"><div className="feature-sun"/></div>
+      <div className="music-player-content">
+        <span className="eyebrow">{en ? "NOW SELECTED" : "AUSGEWÄHLTER TRACK"}</span>
+        <h2>{active.title}</h2>
+        <p>{en ? "Weather mood: " : "Wetter-Mood: "}{active.mood}</p>
+        <audio ref={audioRef} preload="metadata" onTimeUpdate={e=>setCurrentTime(e.currentTarget.currentTime)} onLoadedMetadata={e=>setDuration(e.currentTarget.duration)} onEnded={()=>setPlaying(false)} onError={()=>{setAudioError(true);setPlaying(false);}} />
+        <div className="music-progress-row">
+          <span>{formatTime(currentTime)}</span>
+          <input aria-label={en ? "Track position" : "Wiedergabeposition"} type="range" min="0" max={duration || 0} step="0.1" value={Math.min(currentTime,duration || 0)} onChange={e=>{if(audioRef.current)audioRef.current.currentTime=Number(e.target.value);}} />
+          <span>{formatTime(duration)}</span>
+        </div>
+        <div className="music-player-actions">
+          <button onClick={()=>chooseTrack(musicLibrary[(musicLibrary.findIndex(t=>t.id===active.id)+musicLibrary.length-1)%musicLibrary.length].id)} aria-label={en?"Previous track":"Vorheriger Track"}><SkipBack/></button>
+          <button className="play-button" onClick={togglePlayback} aria-label={playing?(en?"Pause":"Pause"):(en?"Play":"Abspielen")}>{playing?<Pause fill="currentColor"/>:<Play fill="currentColor"/>}</button>
+          <button onClick={()=>chooseTrack(musicLibrary[(musicLibrary.findIndex(t=>t.id===active.id)+1)%musicLibrary.length].id)} aria-label={en?"Next track":"Nächster Track"}><SkipForward/></button>
+          <Volume2/>
+          <input aria-label={en?"Volume":"Lautstärke"} type="range" min="0" max="1" step="0.01" value={volume} onChange={e=>setVolume(Number(e.target.value))}/>
+        </div>
+        {audioError && <p className="page-error">{en ? "Audio file not found. The MP3 files still need to be uploaded to the site's public/music folder." : "Audiodatei nicht gefunden. Die MP3-Dateien müssen noch in den Ordner public/music der Website hochgeladen werden."}</p>}
+      </div>
+    </div>
+    <h2>{en ? "All eight sound worlds" : "Alle acht Soundwelten"}</h2>
+    <div className="meteoriff-track-grid">{musicLibrary.map((track,index)=><button type="button" className={"meteoriff-track-card"+(active.id===track.id?" is-active":"")} key={track.id} onClick={()=>chooseTrack(track.id)}>
+      <span className={"sound-art sound-"+(["sunny","rain","storm","snow","cloud","summer","night","rainbow"][index])}><Music2/></span>
+      <strong>{track.title}</strong><small>{track.mood}</small><span className="track-select-label">{active.id===track.id?(en?"SELECTED":"AUSGEWÄHLT"):(en?"PLAY TRACK":"TRACK WÄHLEN")}</span>
+    </button>)}</div>
+    <p className="page-note">{en ? "Playback starts only when you press Play. Use the playlist to change tracks." : "Die Wiedergabe startet erst, wenn du auf Abspielen drückst. Über die Trackliste kannst du jederzeit wechseln."}</p>
   </section>;
 }
 
