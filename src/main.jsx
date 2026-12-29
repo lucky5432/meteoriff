@@ -82,7 +82,7 @@ const featuredCities = [
   {name:"Rio de Janeiro",country:"Brazil"},{name:"Toronto",country:"Canada"}
 ];
 
-function FullPage({ route, language, city, setCity, forecast, weatherDays, weatherLoading, weatherError, moodMessages, moodIndex, setMoodIndex, onBack }) {
+function FullPage({ route, language, city, setCity, forecast, weatherDays, weatherLoading, weatherError, moodMessages, moodIndex, setMoodIndex, onBack, onSelectCity }) {
   const [cityQuery, setCityQuery] = useState("");
   const [cityResults, setCityResults] = useState([]);
   const [citySearching, setCitySearching] = useState(false);
@@ -106,6 +106,7 @@ function FullPage({ route, language, city, setCity, forecast, weatherDays, weath
   }, [cityQuery, route]);
 
   const selectCity = (item) => {
+    onSelectCity();
     setCity({name:item.name,country:item.country,temp:0,feel:0,condition:"",wind:0,humidity:0,mood:"",sky:"sunny"});
     window.history.pushState({}, "", "/weather/");
     window.dispatchEvent(new PopStateEvent("popstate"));
@@ -152,6 +153,7 @@ function App() {
   const [playing, setPlaying] = useState(false);
   const [liked, setLiked] = useState(false);
   const [activeTab, setActiveTab] = useState("Home");
+  const [returnRoute, setReturnRoute] = useState("home");
   const [route, setRoute] = useState(() => {
     const path = window.location.pathname.replace(/^\/+|\/+$/g, "");
     return ["weather","music","cities","mood"].includes(path) ? path : "home";
@@ -291,7 +293,7 @@ function App() {
       </div>
       <div className="hero-bottom"><button onClick={()=>navigate("music")}><Music2/><span>{tr.actions[0]}</span></button><button onClick={async()=>{try{if(navigator.share){await navigator.share({title:"METEORIFF",text:city.name+" "+city.temp+"°C – "+condition,url:location.href});}else{await navigator.clipboard.writeText(location.href);setNotice(language==="EN"?"Link copied":"Link kopiert");}}catch(e){setNotice(language==="EN"?"Sharing unavailable":"Teilen nicht verfügbar");}}}><Share2/><span>{tr.actions[1]}</span></button><button onClick={()=>navigate("mood")}><Smile/><span>{tr.actions[2]}</span></button><button onClick={()=>navigate("weather")}><Sparkles/><span>{tr.actions[3]}</span></button><button onClick={()=>navigate("cities")}><Globe2/><span>{tr.actions[4]}</span></button></div>
     </section>}
-    {route !== "home" && <FullPage route={route} language={language} city={city} setCity={setCity} forecast={forecast} weatherDays={weatherDays} weatherLoading={weatherLoading} weatherError={weatherError} moodMessages={moodMessages} moodIndex={moodIndex} setMoodIndex={setMoodIndex} onBack={()=>navigate("home")}/>}
+    {route !== "home" && <FullPage route={route} language={language} city={city} setCity={setCity} forecast={forecast} weatherDays={weatherDays} weatherLoading={weatherLoading} weatherError={weatherError} moodMessages={moodMessages} moodIndex={moodIndex} setMoodIndex={setMoodIndex} onBack={()=>navigate(route === "weather" && returnRoute === "cities" ? "cities" : "home")} onSelectCity={()=>setReturnRoute("cities")}/>}
     {panel && route === "home" && <section className="detail-panel"><button onClick={()=>{setPanel("");setNotice("");}}>{tr.close} ✕</button><h2>{panel==="Weather"?(language==="EN"?"Weather forecast":"Wettervorhersage"):panel==="Music"?(language==="EN"?"Weather soundtracks":"Wetter-Soundtracks"):panel==="Cities"?(language==="EN"?"Explore cities":"Städte entdecken"):(language==="EN"?"Daily mood":"Tages-Mood")}</h2>{notice && <p>{notice}</p>}{panel==="Cities" && cities.map(c=><button key={c.name} onClick={()=>{chooseCity(c);setPanel("");}}>{c.name}, {tr.countries[c.country]||c.country} · {c.temp}°C</button>)}{panel==="Weather" && <p>{city.name}: {forecast.map(x=>x.t+" "+x.v+"°").join(" · ")}</p>}{panel==="Music" && <p>{language==="EN"?"Audio tracks are not connected yet; playback is not available.":"Musikdateien sind noch nicht eingebunden; Wiedergabe ist noch nicht verfügbar."} {track.title}</p>}{panel==="Mood" && <><p>{moodMessages[moodIndex]}</p><button onClick={()=>setMoodIndex((moodIndex+1)%moodMessages.length)}>{language==="EN"?"Another mood":"Neuer Mood"}</button></>}</section>}
     <footer><span>© 2026 METEORIFF</span><span>WEATHER HAS A SOUNDTRACK <Music2 size={13}/></span><span>{tr.tagline}</span></footer>
   </main>;
