@@ -181,3 +181,8 @@
 .mood-dna-footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .mood-dna-footer button{cursor:pointer}
 .mood-dna-footer button:first-of-type{background:linear-gradient(110deg,rgba(67,151,199,.45),rgba(40,91,147,.42))}
+
+
+/* Compact Mood DNA soundtrack thumbnail */
+.mood-dna-card .mood-dna-cover{display:block!important;width:116px!important;max-width:116px!important;height:82px!important;min-height:82px!important;max-height:82px!important;aspect-ratio:auto!important;overflow:hidden!important;border-radius:12px!important;margin:12px 0!important;flex:none!important}
+.mood-dna-card .mood-dna-cover img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important}
