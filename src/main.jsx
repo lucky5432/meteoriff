@@ -287,7 +287,7 @@ function FullPage({ route, language, city, setCity, forecast, weatherDays, weath
   const selectCity = (item) => {
     onSelectCity();
     setCity({name:item.name,country:item.country,temp:0,feel:0,condition:"",wind:0,humidity:0,mood:"",sky:"sunny"});
-    window.history.pushState({}, "", "/weather/");
+    window.history.pushState({}, "", language === "EN" ? "/en/weather/" : "/de/wetter/");
     window.dispatchEvent(new PopStateEvent("popstate"));
   };
 
@@ -429,20 +429,32 @@ function App() {
   const [liked, setLiked] = useState(false);
   const [activeTab, setActiveTab] = useState("Home");
   const [returnRoute, setReturnRoute] = useState("home");
-  const [route, setRoute] = useState(() => {
-    const path = window.location.pathname.replace(/^\/+|\/+$/g, "");
-    return ["weather","music","cities","mood"].includes(path) ? path : "home";
-  });
-  const navigate = (next) => {
-    const path = next === "home" ? "/" : `/${next}/`;
-    window.history.pushState({}, "", path);
+  const routeSlugs = {DE:{home:"",weather:"wetter",music:"musik",cities:"staedte",mood:"stimmung"},EN:{home:"",weather:"weather",music:"music",cities:"cities",mood:"mood"}};
+  const parseLocalizedPath = (pathname) => {
+    const parts = pathname.replace(/^\/+|\/+$/g, "").split("/").filter(Boolean);
+    const lang = parts[0] === "en" ? "EN" : "DE";
+    const slug = parts[1] || "";
+    const route = Object.keys(routeSlugs[lang]).find(key => routeSlugs[lang][key] === slug) || "home";
+    return {lang, route};
+  };
+  const initialPath = parseLocalizedPath(window.location.pathname);
+  const [language, setLanguage] = useState(initialPath.lang);
+  const [route, setRoute] = useState(initialPath.route);
+  const localizedPath = (next, lang=language) => {
+    const prefix = lang === "EN" ? "en" : "de";
+    const slug = routeSlugs[lang][next] || "";
+    return slug ? `/${prefix}/${slug}/` : `/${prefix}/`;
+  };
+  const navigate = (next, lang=language) => {
+    window.history.pushState({}, "", localizedPath(next, lang));
+    setLanguage(lang);
     setRoute(next);
     setActiveTab(next === "home" ? "Home" : next[0].toUpperCase()+next.slice(1));
     setPanel("");
     setShowSearch(false);
     window.scrollTo({top:0,behavior:"smooth"});
   };
-  const [language, setLanguage] = useState("DE");
+  const switchLanguage = () => navigate(route, language === "DE" ? "EN" : "DE");
   const [showSearch, setShowSearch] = useState(false);
   const [panel, setPanel] = useState("");
   const [notice, setNotice] = useState("");
@@ -689,15 +701,40 @@ function App() {
   const navKeys = ["home","weather","music","cities","mood"];
   useEffect(() => {
     const onPop = () => {
-      const path = window.location.pathname.replace(/^\/+|\/+$/g, "");
-      const next = ["weather","music","cities","mood"].includes(path) ? path : "home";
-      setRoute(next);
-      setActiveTab(next === "home" ? "Home" : next[0].toUpperCase()+next.slice(1));
+      const parsed = parseLocalizedPath(window.location.pathname);
+      setLanguage(parsed.lang);
+      setRoute(parsed.route);
+      setActiveTab(parsed.route === "home" ? "Home" : parsed.route[0].toUpperCase()+parsed.route.slice(1));
       setPanel("");
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
+  useEffect(() => {
+    const titles = language === "EN"
+      ? {home:"METEORIFF — Live Weather, Music & Daily Mood",weather:"Weather Forecast & Live Conditions | METEORIFF",music:"Weather-Inspired Music & Soundtracks | METEORIFF",cities:"Weather Around the World | METEORIFF",mood:"Daily Mood & Weather Moments | METEORIFF"}
+      : {home:"METEORIFF — Live-Wetter, Musik & tägliche Stimmung",weather:"Wettervorhersage & aktuelle Bedingungen | METEORIFF",music:"Musik und Soundtracks passend zum Wetter | METEORIFF",cities:"Wetter weltweit entdecken | METEORIFF",mood:"Tägliche Stimmung und Wettermomente | METEORIFF"};
+    const descriptions = language === "EN"
+      ? {home:"Explore live weather, local forecasts, original weather-inspired music and daily mood moments with METEORIFF.",weather:"Check current weather conditions, temperature, wind, humidity and the hourly forecast for cities around the world.",music:"Discover original soundtracks and music moods inspired by sunshine, rain, snow and the changing sky.",cities:"Explore weather conditions and forecasts for cities around the world with METEORIFF.",mood:"Find a daily mood moment inspired by the weather, with uplifting thoughts and original soundtracks."}
+      : {home:"Entdecke aktuelles Wetter, lokale Vorhersagen, eigene Wettersoundtracks und tägliche Stimmungsmomente mit METEORIFF.",weather:"Prüfe aktuelle Wetterbedingungen, Temperatur, Wind, Luftfeuchtigkeit und Stundenprognosen für Städte weltweit.",music:"Entdecke eigene Soundtracks und Musikstimmungen, inspiriert von Sonne, Regen, Schnee und wechselndem Wetter.",cities:"Entdecke aktuelle Wetterbedingungen und Vorhersagen für Städte auf der ganzen Welt mit METEORIFF.",mood:"Entdecke tägliche Stimmungsmomente passend zum Wetter, mit inspirierenden Gedanken und eigenen Soundtracks."};
+    const url = new URL(localizedPath(route, language), window.location.origin).href;
+    document.documentElement.lang = language === "EN" ? "en" : "de";
+    document.title = titles[route];
+    let description = document.querySelector('meta[name="description"]');
+    if (!description) { description = document.createElement("meta"); description.name = "description"; document.head.appendChild(description); }
+    description.content = descriptions[route];
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) { canonical = document.createElement("link"); canonical.rel = "canonical"; document.head.appendChild(canonical); }
+    canonical.href = url;
+    ["en","de"].forEach(code => {
+      let alternate = document.querySelector(`link[rel="alternate"][hreflang="${code}"]`);
+      if (!alternate) { alternate = document.createElement("link"); alternate.rel = "alternate"; alternate.hreflang = code; document.head.appendChild(alternate); }
+      alternate.href = new URL(localizedPath(route, code === "en" ? "EN" : "DE"), window.location.origin).href;
+    });
+    let xDefault = document.querySelector('link[rel="alternate"][hreflang="x-default"]');
+    if (!xDefault) { xDefault = document.createElement("link"); xDefault.rel = "alternate"; xDefault.hreflang = "x-default"; document.head.appendChild(xDefault); }
+    xDefault.href = new URL("/en/", window.location.origin).href;
+  }, [route, language]);
   const moodMessages = language === "EN" ? ["Make today your kind of sunshine.","A little rain can make room for a brighter story.","Take a breath. Your moment is here."] : ["Mach heute zu deinem Sonnentag.","Nach Regen kommt wieder Licht.","Atme durch. Dieser Moment gehört dir."];
   const en = language === "EN";
   const onBack = () => navigate("home");
@@ -717,7 +754,7 @@ function App() {
     <header className="topbar">
       <a className="brand" href="#" onClick={(e) => {e.preventDefault();navigate("home");}}><span className="brand-mark"><CloudSun size={30}/><Music2 size={17}/></span><span><strong>METEO<span>RIFF</span></strong><small>FEEL THE FORECAST. PLAY YOUR MOOD.</small></span></a>
       <nav>{tr.nav.map((t,i)=><button key={t} className={route===navKeys[i]?"nav-active":""} onClick={()=>navigate(navKeys[i])}>{[<Sun/>,<Cloud/>,<Music2/>,<MapPin/>,<Smile/>][i]}<span>{t}</span></button>)}</nav>
-      <div className="top-actions"><button className={"smart-bell" + (smartMomentsEnabled ? " is-on" : "")} onClick={toggleSmartMoments} aria-label={language === "EN" ? "Toggle Smart Moments" : "Smart Moments einschalten oder pausieren"} title={language === "EN" ? "Smart Moments" : "Smart Moments"}><Sparkles size={17}/></button><button className="language" onClick={()=>setLanguage(language==="DE"?"EN":"DE")} aria-label="Change language"><Globe2 size={16}/>{language}⌄</button><button className="icon-button" onClick={()=>setShowSearch(!showSearch)} aria-label="Stadt suchen"><Search/></button></div>
+      <div className="top-actions"><button className={"smart-bell" + (smartMomentsEnabled ? " is-on" : "")} onClick={toggleSmartMoments} aria-label={language === "EN" ? "Toggle Smart Moments" : "Smart Moments einschalten oder pausieren"} title={language === "EN" ? "Smart Moments" : "Smart Moments"}><Sparkles size={17}/></button><button className="language" onClick={switchLanguage} aria-label="Change language"><Globe2 size={16}/>{language}⌄</button><button className="icon-button" onClick={()=>setShowSearch(!showSearch)} aria-label="Stadt suchen"><Search/></button></div>
     </header>
 
     {route === "home" && showSearch && <div className="search-popover"><Search size={18}/><input autoFocus value={query} onChange={e=>setQuery(e.target.value)} placeholder={tr.search}/><button onClick={()=>setShowSearch(false)}>{tr.close}</button>{query.trim().length >= 2 && <div className="search-results">{citySearchLoading && <p>{language === "EN" ? "Searching cities…" : "Städte werden gesucht…"}</p>}{citySearchError && <p>{citySearchError}</p>}{!citySearchLoading && !citySearchError && cityResults.map((c,i)=><button key={`${c.id || c.name}-${c.country}-${i}`} onClick={()=>chooseCity(c)}>{c.name}{c.region ? `, ${c.region}` : ""}, {c.country}</button>)}{!citySearchLoading && !citySearchError && cityResults.length===0 && <p>{language === "EN" ? "No cities found. Try another spelling." : "Keine Stadt gefunden. Versuche eine andere Schreibweise."}</p>}</div>}</div>}
