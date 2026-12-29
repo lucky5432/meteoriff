@@ -141,7 +141,8 @@ function FullPage({ route, language, city, setCity, forecast, weatherDays, weath
     <h2>{en?"The mood follows the weather":"Die Stimmung folgt dem Wetter"}</h2><div className="mood-grid"><div className="sound-card"><span className="sound-art sound-sunny"><Sun/></span><strong>{en?"Sunny energy":"Sonnenenergie"}</strong><small>{en?"Make room for joy.":"Mach Platz für Freude."}</small></div><div className="sound-card"><span className="sound-art sound-rain"><CloudRain/></span><strong>{en?"Rainy reset":"Regen-Neustart"}</strong><small>{en?"Slow down and breathe.":"Werde langsamer und atme."}</small></div><div className="sound-card"><span className="sound-art sound-snow"><Moon/></span><strong>{en?"Quiet moments":"Stille Momente"}</strong><small>{en?"Find beauty in the calm.":"Finde Schönes in der Ruhe."}</small></div></div>
   </section>;
 }
-\nfunction App() {
+
+function App() {
   const [city, setCity] = useState(cities[0]);
   const [query, setQuery] = useState("");
   const [playing, setPlaying] = useState(false);
