@@ -147,7 +147,6 @@ function FullPage({ route, language, city, setCity, forecast, weatherDays, weath
     <div className="page-heading"><span className="eyebrow">METEORIFF SOUND</span><h1>{en?"A soundtrack for every sky.":"Jeder Himmel hat seinen Sound."}</h1><p>{en?"Discover original music moods inspired by weather, seasons and the moment.":"Entdecke Musikstimmungen inspiriert von Wetter, Jahreszeiten und dem Moment."}</p></div>
     <MusicLibrary language={language} city={city} selectedTrackId={selectedTrackId} onSelectTrack={setSelectedTrackId}/>
   </section>;
-  </section>;
 
   return <section className="content-page">
     <button className="page-back" onClick={onBack}><span aria-hidden="true">←</span> {language === "EN" ? "Back" : "Zurück"}</button>
