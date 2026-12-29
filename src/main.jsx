@@ -433,6 +433,8 @@ function App() {
   const [panel, setPanel] = useState("");
   const [notice, setNotice] = useState("");
   const [weatherHourly, setWeatherHourly] = useState([]);
+  const [decisionHours, setDecisionHours] = useState([]);
+  const [decisionActivity, setDecisionActivity] = useState("walk");
   const [weatherDays, setWeatherDays] = useState([]);
   const [weatherLoading, setWeatherLoading] = useState(false);
   const [weatherError, setWeatherError] = useState("");
@@ -501,6 +503,18 @@ function App() {
               : hour.cloud > 65 ? "cloud" : "sun"
           }));
         setWeatherHourly(hours);
+        setDecisionHours(allHours.filter(hour => hour.time_epoch >= now).slice(0, 12).map(hour => ({
+          time: hour.time_epoch,
+          temp: Number(hour.temp_c),
+          feels: Number(hour.feelslike_c ?? hour.temp_c),
+          rain: Number(hour.chance_of_rain ?? (hour.will_it_rain ? 100 : 0)),
+          snow: Number(hour.chance_of_snow ?? (hour.will_it_snow ? 100 : 0)),
+          precip: Number(hour.precip_mm || 0),
+          snowCm: Number(hour.snow_cm || 0),
+          wind: Number(hour.wind_kph || 0),
+          gust: Number(hour.gust_kph || hour.wind_kph || 0),
+          condition: hour.condition?.text || ""
+        })));
         const nextThreeHours = allHours.filter(hour => hour.time_epoch >= now && hour.time_epoch <= now + 3 * 60 * 60);
         setRainExpectedSoon(nextThreeHours.some(hour => hour.will_it_rain || hour.will_it_snow || hour.precip_mm >= 0.2 || hour.snow_cm > 0));
 
@@ -561,6 +575,43 @@ function App() {
     timeZone: cityTimeZone, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
   }).format(clockNow);
   const track = musicLibrary.find(item => item.id === (city.weatherTrackId || tracks[city.sky]?.id)) || tracks[city.sky];
+  const decisionProfiles = {
+    walk: { rain: 1, windLimit: 42, cold: -2, hot: 32 },
+    bike: { rain: 1.35, windLimit: 25, cold: 2, hot: 32 },
+    run: { rain: 1.1, windLimit: 38, cold: -4, hot: 29 },
+    picnic: { rain: 1.5, windLimit: 24, cold: 15, hot: 31 },
+    photo: { rain: 1.15, windLimit: 32, cold: -5, hot: 34 }
+  };
+  const decisionResult = useMemo(() => {
+    if (!decisionHours.length || weatherLoading || weatherError) return null;
+    const profile = decisionProfiles[decisionActivity] || decisionProfiles.walk;
+    const scored = decisionHours.map(hour => {
+      let score = 100;
+      score -= Math.min(65, hour.rain * 0.65 * profile.rain);
+      score -= Math.min(35, hour.snow * 0.45);
+      score -= Math.max(0, hour.precip - 0.1) * 12;
+      score -= Math.max(0, hour.wind - profile.windLimit) * 1.4;
+      score -= Math.max(0, hour.gust - profile.windLimit - 8) * 0.6;
+      if (hour.temp < profile.cold) score -= Math.min(24, (profile.cold - hour.temp) * 1.8);
+      if (hour.feels > profile.hot) score -= Math.min(25, (hour.feels - profile.hot) * 1.8);
+      if (hour.rain < 20 && hour.snow < 15 && hour.precip < 0.1) score += 5;
+      return { ...hour, score: Math.max(0, Math.min(100, Math.round(score))) };
+    });
+    const windows = scored.map((hour, index) => {
+      const pair = scored.slice(index, index + 2);
+      return { start: hour.time, end: pair[pair.length - 1].time + 3600, score: Math.round(pair.reduce((sum, item) => sum + item.score, 0) / pair.length), rain: Math.max(...pair.map(item => item.rain)), wind: Math.max(...pair.map(item => item.wind)), temp: hour.temp, precip: pair.reduce((sum,item)=>sum+item.precip,0) };
+    }).filter((window, index) => scored[index + 1]);
+    return windows.sort((a,b)=>b.score-a.score)[0] || null;
+  }, [decisionHours, decisionActivity, weatherLoading, weatherError]);
+  const decisionActivities = [
+    {id:"walk",de:"Spaziergang",en:"Walk",emoji:"🚶"},
+    {id:"bike",de:"Fahrrad",en:"Cycling",emoji:"🚴"},
+    {id:"run",de:"Joggen",en:"Running",emoji:"🏃"},
+    {id:"picnic",de:"Picknick",en:"Picnic",emoji:"🧺"},
+    {id:"photo",de:"Fotos",en:"Photos",emoji:"📸"}
+  ];
+  const decisionTime = timestamp => new Intl.DateTimeFormat(language === "DE" ? "de-CH" : "en-GB", {timeZone:cityTimeZone,hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(timestamp * 1000));
+
   const enableSmartMoments = async () => {
     let permission = notificationPermission;
     if (typeof Notification !== "undefined" && permission === "default") {
@@ -695,6 +746,16 @@ function App() {
           <strong>{language==="EN"?"Create your Skyprint":"Dein Skyprint"}</strong>
           <small>{language==="EN"?"A weather card worth sharing.":"Deine Wetterstimmung als Share-Karte."}</small><span className="experience-arrow">↗</span>
         </button>
+      </div>
+    </section>}
+    {route === "home" && <section className="should-go-section" aria-labelledby="should-go-title">
+      <div className="should-go-heading"><span className="experience-kicker">METEORIFF DAILY DECISION</span><h2 id="should-go-title">{language === "EN" ? "Should I Go Now?" : "Soll ich jetzt los?"}</h2><p>{language === "EN" ? "Find the best weather window for what you want to do." : "Finde das beste Wetter-Zeitfenster für das, was du vorhast."}</p></div>
+      <div className="should-go-card">
+        <div className="should-go-controls"><strong>{language === "EN" ? "What are you planning?" : "Was hast du vor?"}</strong><div className="should-go-activities">{decisionActivities.map(item=><button type="button" key={item.id} className={decisionActivity===item.id?"active":""} onClick={()=>setDecisionActivity(item.id)} aria-pressed={decisionActivity===item.id}><span>{item.emoji}</span>{language==="EN"?item.en:item.de}</button>)}</div></div>
+        {weatherLoading ? <div className="should-go-result"><span className="should-go-status">{language==="EN"?"Checking the forecast…":"Wetter wird geprüft…"}</span><p>{language==="EN"?"Updating the hourly forecast for ":"Wir aktualisieren die Stundenprognose für "}{city.name}.</p></div>
+        : weatherError || !decisionResult ? <div className="should-go-result should-go-unavailable"><span className="should-go-status">{language==="EN"?"No reliable recommendation yet":"Noch keine verlässliche Empfehlung"}</span><p>{language==="EN"?"Please try again when fresh hourly weather data is available.":"Sobald aktuelle Stunden-Wetterdaten verfügbar sind, können wir ein Zeitfenster empfehlen."}</p></div>
+        : <div className="should-go-result"><div className="should-go-result-top"><span className="should-go-status">{decisionResult.score >= 78 ? (language==="EN"?"Good time to go":"Guter Zeitpunkt zum Losgehen") : decisionResult.score >= 52 ? (language==="EN"?"A possible weather window":"Ein mögliches Zeitfenster") : (language==="EN"?"No ideal window ahead":"Kein ideales Zeitfenster in Sicht")}</span><span className="should-go-score">{decisionResult.score}/100</span></div><h3>{decisionResult.score >= 78 ? (language==="EN"?"Go for it!":"Jetzt losgehen!") : decisionResult.score >= 52 ? (language==="EN"?"A short outing could work":"Ein kurzer Ausflug könnte passen") : (language==="EN"?"Consider waiting":"Lieber noch abwarten")}</h3><p>{language==="EN"?"Best next window: ":"Bestes nächstes Zeitfenster: "}<strong>{decisionTime(decisionResult.start)}–{decisionTime(decisionResult.end)}</strong>. {decisionResult.rain >= 50 ? (language==="EN"?"Rain is possible during this period.":"In diesem Zeitraum ist Regen möglich.") : decisionResult.wind > 25 ? (language==="EN"?"Expect noticeable wind.":"Rechne mit spürbarem Wind.") : (language==="EN"?"The forecast looks relatively favourable.":"Die Vorhersage sieht vergleichsweise günstig aus.")}</p><div className="should-go-metrics"><span>☔ {Math.round(decisionResult.rain)}% {language==="EN"?"rain chance":"Regenchance"}</span><span>🌡️ {Math.round(decisionResult.temp)}°C</span><span>💨 {Math.round(decisionResult.wind)} km/h</span></div></div>}
+        <div className="should-go-footnote">{language==="EN"?"Based on the hourly forecast for ":"Basierend auf der Stundenprognose für "}{city.name}. {language==="EN"?"Forecasts can change; this is a guide, not a guarantee.":"Vorhersagen können sich ändern – dies ist eine Orientierung, keine Garantie."}</div>
       </div>
     </section>}
     {smartIntroOpen && <div className="smart-intro-backdrop" role="presentation" onClick={() => setSmartIntroOpen(false)}><section className="smart-intro" role="dialog" aria-modal="true" aria-labelledby="smart-intro-title" onClick={event => event.stopPropagation()}><button className="smart-intro-close" onClick={() => setSmartIntroOpen(false)} aria-label={language === "EN" ? "Close" : "Schliessen"}>×</button><span className="smart-moment-label"><Sparkles size={14}/> METEORIFF SMART MOMENTS</span><h2 id="smart-intro-title">{language === "EN" ? "Little weather moments, right on time." : "Kleine Wetter-Momente – genau zur richtigen Zeit."}</h2><p>{language === "EN" ? "METEORIFF checks the local forecast and surprises you with helpful or uplifting messages throughout the day." : "METEORIFF schaut auf die lokale Wettervorhersage und überrascht dich tagsüber mit hilfreichen oder aufmunternden Nachrichten."}</p><div className="smart-intro-times"><div><strong>07:00</strong><span>{language === "EN" ? "Morning · e.g. umbrella reminder" : "Morgen · z. B. Regenschirm-Erinnerung"}</span></div><div><strong>12:00</strong><span>{language === "EN" ? "Midday · weather or little break" : "Mittag · Wetterhinweis oder kleine Pause"}</span></div><div><strong>20:00</strong><span>{language === "EN" ? "Evening · slow down and unwind" : "Abend · entspannen und abschalten"}</span></div></div><p className="smart-intro-note">{language === "EN" ? "Only while the app is open. Browser notifications are optional and depend on your device." : "Nur solange die App geöffnet ist. Browser-Mitteilungen sind optional und hängen von deinem Gerät ab."}</p><div className="smart-intro-actions"><button className="smart-intro-secondary" onClick={() => setSmartIntroOpen(false)}>{language === "EN" ? "Not now" : "Später"}</button><button className="smart-intro-primary" onClick={enableSmartMoments}>{language === "EN" ? "Enable Smart Moments" : "Smart Moments aktivieren"}</button></div></section></div>}
