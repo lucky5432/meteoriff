@@ -51,6 +51,9 @@
 .sound-card strong{font-size:16px}
 .sound-card small{font-size:10px;color:#a8bdd8;letter-spacing:.7px}
 .sound-art{width:100%;height:95px;border-radius:13px;display:grid;place-items:center;color:white;background:linear-gradient(135deg,#f5bd68,#dd7b7a,#2e527a)}
+.sound-art{position:relative;overflow:hidden;padding:0}
+.sound-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.sound-art .cover-fallback{display:none}
 .sound-art svg{width:30px;height:30px}
 .sound-rain{background:linear-gradient(135deg,#8ca9c1,#3e607f,#172f50)}
 .sound-cloud{background:linear-gradient(135deg,#b8d1df,#6489a7,#314c70)}
