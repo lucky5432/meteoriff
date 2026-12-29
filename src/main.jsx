@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Cloud, CloudRain, CloudSun, Globe2, Headphones, Heart, MapPin, Moon, Music2, Pause, Play, Search, Share2, Shuffle, SkipBack, SkipForward, Sun, Wind, Droplets, Smile, Sparkles, Volume2 } from "lucide-react";
+import { Cloud, CloudMoon, CloudRain, CloudSun, Globe2, Headphones, Heart, MapPin, Moon, Music2, Pause, Play, Search, Share2, Shuffle, SkipBack, SkipForward, Sun, Wind, Droplets, Smile, Sparkles, Volume2 } from "lucide-react";
 import "./style.css";
 
 const cities = [
@@ -271,7 +271,7 @@ function FullPage({ route, language, city, setCity, forecast, weatherDays, weath
   const [citySearching, setCitySearching] = useState(false);
   const [cityError, setCityError] = useState("");
   const en = language === "EN";
-  const iconFor = k => k === "rain" || k === "rain-night" ? <CloudRain/> : k === "cloud" ? <Cloud/> : k === "cloud-night" ? <CloudMoon/> : k === "moon" ? <Moon/> : k === "snow" ? <Cloud/> : k === "cloudsun" ? <CloudSun/> : <Sun/>;
+  const iconFor = k => k === "rain" || k === "rain-night" ? <CloudRain/> : k === "cloud" ? <Cloud/> : k === "cloud-night" ? <CloudMoon/> : k === "moon" ? <Moon/> : k === "snow" ? <Cloud/> : k === "snow-night" ? <CloudMoon/> : k === "cloudsun" ? <CloudSun/> : <Sun/>;
   useEffect(() => {
     if (route !== "cities" || cityQuery.trim().length < 2) { setCityResults([]); setCityError(""); return; }
     let cancelled = false;
@@ -497,7 +497,6 @@ function App() {
   const [weatherLoading, setWeatherLoading] = useState(false);
   const [weatherError, setWeatherError] = useState("");
   const [cityTimeZone, setCityTimeZone] = useState("Europe/Zurich");
-  const [isNight, setIsNight] = useState(false);
   const [clockNow, setClockNow] = useState(() => Date.now());
   const [moodIndex, setMoodIndex] = useState(0);
   const [smartMomentsEnabled, setSmartMomentsEnabled] = useState(() => { try { return localStorage.getItem("meteoriff-smart-moments") === "on"; } catch { return false; } });
@@ -519,8 +518,6 @@ function App() {
 
         const current = data.current;
         if (data.location?.tz_id) setCityTimeZone(data.location.tz_id);
-        const currentIsNight = current.is_day === 0;
-        setIsNight(currentIsNight);
         const conditionText = current.condition?.text || "Unbekannt";
         const conditionLower = conditionText.toLowerCase();
         const sky = current.snow_cm > 0 || conditionLower.includes("snow") || conditionLower.includes("schnee") ? "snow"
@@ -559,8 +556,8 @@ function App() {
               timeZone: data.location?.tz_id || "UTC", hour: "2-digit", minute: "2-digit", hour12: false
             }).format(new Date(hour.time_epoch * 1000)),
             v: Math.round(hour.temp_c),
-            k: hour.snow_cm > 0 ? "snow"
-              : hour.will_it_snow ? "snow"
+            k: hour.snow_cm > 0 ? (hour.is_day === 0 ? "snow-night" : "snow")
+              : hour.will_it_snow ? (hour.is_day === 0 ? "snow-night" : "snow")
               : hour.will_it_rain || hour.precip_mm > 0 ? (hour.is_day === 0 ? "rain-night" : "rain")
               : hour.cloud > 65 ? (hour.is_day === 0 ? "cloud-night" : "cloud")
               : hour.is_day === 0 ? "moon" : "sun"
