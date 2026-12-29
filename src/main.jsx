@@ -176,7 +176,7 @@ function FullPage({ route, language, city, setCity, forecast, weatherDays, weath
       setWeatherLoading(true);
       setWeatherError("");
       try {
-        const response = await fetch(`/api/weather?city=${encodeURIComponent(city.name)}`);
+        const response = await fetch(`/api/weather?city=${encodeURIComponent(city.name)}&lang=${language.toLowerCase()}`);
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "Wetterdaten konnten nicht geladen werden.");
         if (cancelled) return;
@@ -267,7 +267,7 @@ function FullPage({ route, language, city, setCity, forecast, weatherDays, weath
       <div className="hero-content">
         <div className="weather-copy">
           <button className="city-select" onClick={()=>setShowSearch(!showSearch)}><MapPin size={18}/>{city.name}, {cityCountry}<span>⌄</span></button>
-          <div className="now-label">{tr.now} <span className="live-dot"/>{weatherLoading ? (language === "EN" ? " UPDATING" : " AKTUALISIERT") : ""}</div>{weatherError && <div className="weather-error">{weatherError}</div>}
+          <div className="now-label">{tr.now} <span className="live-dot"/>{weatherLoading ? (language === "EN" ? " UPDATING" : " LÄDT") : ""}</div>{weatherError && <div className="weather-error">{weatherError}</div>}
           <div className="temperature"><span className="weather-symbol">{iconFor(city.sky)}</span><strong>{city.temp}°</strong><span className="degree">C</span></div>
           <div className="condition">{condition}</div>
           <div className="weather-meta"><span>{tr.feel} {city.feel}°</span><i/> <span><Wind size={14}/> {city.wind} km/h</span><i/> <span><Droplets size={14}/> {city.humidity}%</span></div>
@@ -278,7 +278,7 @@ function FullPage({ route, language, city, setCity, forecast, weatherDays, weath
           <div className="album-art"><div className="album-sun"/><div className="album-horizon"/></div>
           <div className="track-info"><strong>{track.title}</strong><small>{track.subtitle}</small><div className="progress"><span/></div></div>
           <button className="heart" onClick={()=>setLiked(!liked)} aria-label="Favorit"><Heart fill={liked?"currentColor":"none"} color={liked?"#ff82bc":"currentColor"}/></button>
-          <div className="player-controls"><button aria-label="Zufällige Stadt" onClick={()=>chooseCity(cities[Math.floor(Math.random()*cities.length)])}><Shuffle/></button><button aria-label="Vorherige Stadt" onClick={()=>chooseCity(cities[(cities.indexOf(city)+cities.length-1)%cities.length])}><SkipBack/></button><button className="play-button" onClick={()=>{setPanel("Music");setNotice(language==="EN"?"Audio playback is not connected yet.":"Musikwiedergabe ist noch nicht eingebunden.");}} aria-label="Musik öffnen"><Play fill="currentColor"/></button><button aria-label="Nächste Stadt" onClick={()=>chooseCity(cities[(cities.indexOf(city)+1)%cities.length])}><SkipForward/></button><button aria-label="Lautstärke-Info" onClick={()=>{setPanel("Music");setNotice(language==="EN"?"Volume control will be available when audio is connected.":"Lautstärkeregelung kommt mit der Audio-Einbindung.");}}><Volume2/></button></div>
+          <div className="player-controls"><button aria-label="Zufällige Stadt" onClick={()=>chooseCity(cities[Math.floor(Math.random()*cities.length)])}><Shuffle/></button><button aria-label="Vorherige Stadt" onClick={()=>chooseCity(cities[(cities.indexOf(city)+cities.length-1)%cities.length])}><SkipBack/></button><button className="play-button" onClick={()=>navigate("music")} aria-label="Musik öffnen"><Play fill="currentColor"/></button><button aria-label="Nächste Stadt" onClick={()=>chooseCity(cities[(cities.indexOf(city)+1)%cities.length])}><SkipForward/></button><button aria-label="Lautstärke-Info" onClick={()=>navigate("music")}><Volume2/></button></div>
           <span className="track-time">0:42 / {track.time}</span>
         </div>
         <div className="forecast-strip"><div className="strip-title">{tr.hourly}</div>{forecast.map((f,i)=><div className={i===0?"forecast-item current":"forecast-item"} key={f.t}><small>{f.t}</small>{iconFor(f.k)}<strong>{f.v}°</strong></div>)}</div>
