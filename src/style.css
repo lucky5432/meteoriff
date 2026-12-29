@@ -328,3 +328,9 @@ footer{display:flex;justify-content:space-between;gap:15px;padding:19px 5%;color
   .should-go-result{margin-top:13px}
   .home-experiences-section{padding-bottom:28px}
 }
+
+
+/* Keep the Celsius marker visually separated from the temperature digits */
+.temperature strong{letter-spacing:-4px}
+.temperature .degree{margin-left:8px}
+.detail-temp small{margin-left:10px}
