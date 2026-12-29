@@ -32,7 +32,7 @@ const musicLibrary = [
 const copy = {
   DE: {
     nav:["Home","Wetter","Musik","Städte","Mood"], now:"DAS WETTER JETZT",
-    feel:"Gefühlt", search:"Stadt suchen …", close:"Schliessen", noCity:"Keine Demo-Stadt gefunden.",
+    feel:"Gefühlte Temperatur", search:"Stadt suchen …", close:"Schliessen", noCity:"Keine Demo-Stadt gefunden.",
     conditions:{"Sonnig":"Sonnig","Leichter Regen":"Leichter Regen","Wolkig":"Wolkig","Schneeschauer":"Schneeschauer"},
     countries:{"Schweiz":"Schweiz","United Kingdom":"Vereinigtes Königreich","Japan":"Japan","Island":"Island"},
     rain:"Auch Regentage haben ihren eigenen Soundtrack.", snow:"Draussen kalt. Drinnen voller Magie.",
@@ -289,7 +289,7 @@ function FullPage({ route, language, city, setCity, forecast, weatherDays, weath
   if (route === "weather") return <section className="content-page">
     <button className="page-back" onClick={onBack}><span aria-hidden="true">←</span> {language === "EN" ? "Back" : "Zurück"}</button>
     <div className="page-heading"><span className="eyebrow">{en?"LIVE CONDITIONS":"AKTUELLE BEDINGUNGEN"}</span><h1>{en?"Weather forecast":"Wettervorhersage"}</h1><p>{en?"A closer look at the weather where you are — or anywhere you choose.":"Alle wichtigen Wetterdaten für deinen Ort oder eine Stadt deiner Wahl."}</p></div>
-    <div className="weather-detail-card"><div><span className="eyebrow">{city.name}, {city.country}</span><div className="detail-temp">{city.temp}°<small>C</small></div><h2>{city.condition || (en?"Loading live conditions…":"Lade aktuelle Wetterdaten…")}</h2></div><div className="detail-stats"><div><Wind/><span>{en?"Wind":"Wind"}</span><strong>{city.wind} km/h</strong></div><div><Droplets/><span>{en?"Humidity":"Luftfeuchtigkeit"}</span><strong>{city.humidity}%</strong></div><div><Sun/><span>{en?"Feels like":"Gefühlt"}</span><strong>{city.feel}°C</strong></div></div></div>
+    <div className="weather-detail-card"><div><span className="eyebrow">{city.name}, {city.country}</span><div className="detail-temp">{city.temp}°<small>C</small></div><h2>{city.condition || (en?"Loading live conditions…":"Lade aktuelle Wetterdaten…")}</h2></div><div className="detail-stats"><div><Wind/><span>{en?"Wind":"Wind"}</span><strong>{city.wind} km/h</strong></div><div><Droplets/><span>{en?"Humidity":"Luftfeuchtigkeit"}</span><strong>{city.humidity}%</strong></div><div><Sun/><span>{en?"Feels like":"Gefühlte Temperatur"}</span><strong>{city.feel}°C</strong></div></div></div>
     {weatherLoading && <p className="page-muted">{en?"Updating live weather…":"Aktualisiere Wetterdaten…"}</p>}{weatherError && <p className="page-error">{weatherError}</p>}
     <h2>{en?"Hourly forecast":"Stundenprognose"}</h2><div className="forecast-grid">{forecast.map((item,i)=><div className="forecast-card" key={item.t+i}><small>{item.t}</small>{iconFor(item.k)}<strong>{item.v}°</strong></div>)}</div>
     <h2>{en?"Multi-day outlook":"Weitere Tage"}</h2><div className="forecast-grid">{weatherDays.map((item,i)=><div className="forecast-card" key={item.label+i}><small>{item.label}</small>{iconFor(item.sky)}<strong>{item.max}°</strong><span>{item.min}°</span></div>)}</div>
@@ -717,7 +717,7 @@ function App() {
           <div className="now-label">{tr.now} <span className="live-dot"/>{weatherLoading ? (language === "EN" ? " UPDATING" : " LÄDT") : ""}<span className="city-local-clock">{language === "EN" ? "LOCAL TIME" : "ORTSZEIT"} {cityLocalTime}</span></div>{weatherError && <div className="weather-error">{weatherError}</div>}
           <div className="temperature"><span className="weather-symbol">{iconFor(city.sky)}</span><strong>{city.temp}°</strong><span className="degree">C</span></div>
           <div className="condition">{condition}</div>
-          <div className="weather-meta"><span>{tr.feel} {city.feel}°</span><i/> <span><Wind size={14}/> {city.wind} km/h</span><i/> <span><Droplets size={14}/> {city.humidity}%</span></div>
+          <div className="weather-meta"><span>{tr.feel} {city.feel}°C</span><i/> <span><Wind size={14}/> {city.wind} km/h</span><i/> <span><Droplets size={14}/> {city.humidity}%</span></div>
         </div>
         <div className="speech-card"><Sparkles size={17}/><p>{city.sky==="rain"?tr.rain:city.sky==="snow"?tr.snow:tr.sunny}</p></div>
         <Mascot sky={city.sky}/>
