@@ -441,6 +441,7 @@ function App() {
   const [moodIndex, setMoodIndex] = useState(0);
   const [smartMomentsEnabled, setSmartMomentsEnabled] = useState(() => { try { return localStorage.getItem("meteoriff-smart-moments") === "on"; } catch { return false; } });
   const [smartMoment, setSmartMoment] = useState(null);
+  const [smartIntroOpen, setSmartIntroOpen] = useState(false);
   const [rainExpectedSoon, setRainExpectedSoon] = useState(false);
   const [notificationPermission, setNotificationPermission] = useState(() => typeof Notification !== "undefined" ? Notification.permission : "unsupported");
 
@@ -560,17 +561,20 @@ function App() {
     timeZone: cityTimeZone, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
   }).format(clockNow);
   const track = musicLibrary.find(item => item.id === (city.weatherTrackId || tracks[city.sky]?.id)) || tracks[city.sky];
-  const toggleSmartMoments = async () => {
-    if (!smartMomentsEnabled) {
-      let permission = notificationPermission;
-      if (typeof Notification !== "undefined" && permission === "default") {
-        try { permission = await Notification.requestPermission(); } catch { permission = "denied"; }
-        setNotificationPermission(permission);
-      }
-      setSmartMomentsEnabled(true);
-      try { localStorage.setItem("meteoriff-smart-moments", "on"); } catch {}
-      setSmartMoment({ title: language === "EN" ? "Smart Moments are on" : "Smart Moments sind aktiv", body: language === "EN" ? "METEORIFF will create weather moments at 07:00, 12:00 and 20:00 while the app is open." : "METEORIFF überrascht dich um 07:00, 12:00 und 20:00 – solange die App geöffnet ist.", kind: "welcome" });
-    } else {
+  const enableSmartMoments = async () => {
+    let permission = notificationPermission;
+    if (typeof Notification !== "undefined" && permission === "default") {
+      try { permission = await Notification.requestPermission(); } catch { permission = "denied"; }
+      setNotificationPermission(permission);
+    }
+    setSmartMomentsEnabled(true);
+    try { localStorage.setItem("meteoriff-smart-moments", "on"); } catch {}
+    setSmartIntroOpen(false);
+    setSmartMoment({ title: language === "EN" ? "Smart Moments are on" : "Smart Moments sind aktiv", body: language === "EN" ? "Weather moments appear at 07:00, 12:00 and 20:00 while METEORIFF is open." : "Wetter-Momente erscheinen um 07:00, 12:00 und 20:00 – solange METEORIFF geöffnet ist.", kind: "welcome" });
+  };
+  const toggleSmartMoments = () => {
+    if (!smartMomentsEnabled) setSmartIntroOpen(true);
+    else {
       setSmartMomentsEnabled(false);
       try { localStorage.setItem("meteoriff-smart-moments", "off"); } catch {}
       setSmartMoment({ title: language === "EN" ? "Smart Moments paused" : "Smart Moments pausiert", body: language === "EN" ? "You can turn them back on anytime." : "Du kannst sie jederzeit wieder einschalten.", kind: "welcome" });
@@ -656,6 +660,7 @@ function App() {
     {route === "home" && <section className={`hero hero-${city.sky}`}>
       <WeatherScene sky={city.sky}/>
       <div className="hero-content">
+        {smartMoment && <div className={"smart-moment-toast smart-moment-" + smartMoment.kind} role="status"><button className="smart-moment-close" onClick={() => setSmartMoment(null)} aria-label={language === "EN" ? "Dismiss" : "Schliessen"}>×</button><span className="smart-moment-label"><Sparkles size={13}/> METEORIFF SMART MOMENT</span><strong>{smartMoment.title}</strong><p>{smartMoment.body}</p></div>}
         <div className="weather-copy">
           <button className="city-select" onClick={()=>setShowSearch(!showSearch)}><MapPin size={18}/>{city.name}, {cityCountry}<span>⌄</span></button>
           <div className="now-label">{tr.now} <span className="live-dot"/>{weatherLoading ? (language === "EN" ? " UPDATING" : " LÄDT") : ""}<span className="city-local-clock">{language === "EN" ? "LOCAL TIME" : "ORTSZEIT"} {cityLocalTime}</span></div>{weatherError && <div className="weather-error">{weatherError}</div>}
@@ -664,7 +669,6 @@ function App() {
           <div className="weather-meta"><span>{tr.feel} {city.feel}°</span><i/> <span><Wind size={14}/> {city.wind} km/h</span><i/> <span><Droplets size={14}/> {city.humidity}%</span></div>
         </div>
         <div className="speech-card"><Sparkles size={17}/><p>{city.sky==="rain"?tr.rain:city.sky==="snow"?tr.snow:tr.sunny}</p></div>
-        {smartMoment && <div className={"smart-moment-toast smart-moment-" + smartMoment.kind} role="status"><button className="smart-moment-close" onClick={()=>setSmartMoment(null)} aria-label={language === "EN" ? "Dismiss" : "Schliessen"}>×</button><span className="smart-moment-label"><Sparkles size={13}/> METEORIFF SMART MOMENT</span><strong>{smartMoment.title}</strong><p>{smartMoment.body}</p></div>}
         <Mascot sky={city.sky}/>
         <div className="forecast-strip"><div className="strip-title">{tr.hourly}</div>{forecast.map((f,i)=><div className={i===0?"forecast-item current":"forecast-item"} key={f.t}><small>{f.t}</small>{iconFor(f.k)}<strong>{f.v}°</strong></div>)}</div>
         <div className="week-strip"><div className="strip-title">{tr.days}</div>{(weatherDays.length ? weatherDays : tr.weekDays.map((d,i)=>({label:d,max:city.temp+2-i,min:city.temp-5-i,sky:i===2?"rain":i===1?"cloudsun":"sun"}))).map((d,i)=><div className="week-item" key={d.label+i}><small>{d.label}</small>{iconFor(d.sky)}<strong>{d.max}°</strong><span>{d.min}°</span></div>)}</div>
@@ -693,6 +697,7 @@ function App() {
         </button>
       </div>
     </section>}
+    {smartIntroOpen && <div className="smart-intro-backdrop" role="presentation" onClick={() => setSmartIntroOpen(false)}><section className="smart-intro" role="dialog" aria-modal="true" aria-labelledby="smart-intro-title" onClick={event => event.stopPropagation()}><button className="smart-intro-close" onClick={() => setSmartIntroOpen(false)} aria-label={language === "EN" ? "Close" : "Schliessen"}>×</button><span className="smart-moment-label"><Sparkles size={14}/> METEORIFF SMART MOMENTS</span><h2 id="smart-intro-title">{language === "EN" ? "Little weather moments, right on time." : "Kleine Wetter-Momente – genau zur richtigen Zeit."}</h2><p>{language === "EN" ? "METEORIFF checks the local forecast and surprises you with helpful or uplifting messages throughout the day." : "METEORIFF schaut auf die lokale Wettervorhersage und überrascht dich tagsüber mit hilfreichen oder aufmunternden Nachrichten."}</p><div className="smart-intro-times"><div><strong>07:00</strong><span>{language === "EN" ? "Morning · e.g. umbrella reminder" : "Morgen · z. B. Regenschirm-Erinnerung"}</span></div><div><strong>12:00</strong><span>{language === "EN" ? "Midday · weather or little break" : "Mittag · Wetterhinweis oder kleine Pause"}</span></div><div><strong>20:00</strong><span>{language === "EN" ? "Evening · slow down and unwind" : "Abend · entspannen und abschalten"}</span></div></div><p className="smart-intro-note">{language === "EN" ? "Only while the app is open. Browser notifications are optional and depend on your device." : "Nur solange die App geöffnet ist. Browser-Mitteilungen sind optional und hängen von deinem Gerät ab."}</p><div className="smart-intro-actions"><button className="smart-intro-secondary" onClick={() => setSmartIntroOpen(false)}>{language === "EN" ? "Not now" : "Später"}</button><button className="smart-intro-primary" onClick={enableSmartMoments}>{language === "EN" ? "Enable Smart Moments" : "Smart Moments aktivieren"}</button></div></section></div>}
     {route !== "home" && <FullPage route={route} language={language} city={city} setCity={setCity} forecast={forecast} weatherDays={weatherDays} weatherLoading={weatherLoading} weatherError={weatherError} moodMessages={moodMessages} moodIndex={moodIndex} setMoodIndex={setMoodIndex} onBack={()=>navigate(route === "weather" && returnRoute === "cities" ? "cities" : "home")} onSelectCity={()=>setReturnRoute("cities")}/>}
     {panel && route === "home" && <section className="detail-panel"><button onClick={()=>{setPanel("");setNotice("");}}>{tr.close} ✕</button><h2>{panel==="Weather"?(language==="EN"?"Weather forecast":"Wettervorhersage"):panel==="Music"?(language==="EN"?"Weather soundtracks":"Wetter-Soundtracks"):panel==="Cities"?(language==="EN"?"Explore cities":"Städte entdecken"):(language==="EN"?"Daily mood":"Tages-Mood")}</h2>{notice && <p>{notice}</p>}{panel==="Cities" && cities.map(c=><button key={c.name} onClick={()=>{chooseCity(c);setPanel("");}}>{c.name}, {tr.countries[c.country]||c.country} · {c.temp}°C</button>)}{panel==="Weather" && <p>{city.name}: {forecast.map(x=>x.t+" "+x.v+"°").join(" · ")}</p>}{panel==="Music" && <p>{language==="EN"?"Audio tracks are not connected yet; playback is not available.":"Musikdateien sind noch nicht eingebunden; Wiedergabe ist noch nicht verfügbar."} {track.title}</p>}{panel==="Mood" && <><p>{moodMessages[moodIndex]}</p><button onClick={()=>setMoodIndex((moodIndex+1)%moodMessages.length)}>{language==="EN"?"Another mood":"Neuer Mood"}</button></>}</section>}
     <footer><span>© 2026 METEORIFF</span><span>WEATHER HAS A SOUNDTRACK <Music2 size={13}/></span><span>{tr.tagline}</span></footer>
