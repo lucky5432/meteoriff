@@ -75,11 +75,25 @@ function WeatherScene({ sky }) {
 }
 
 function Mascot({ sky }) {
-  return <div className={`mascot mascot-${sky}`} aria-label="METEORIFF Wetter-Maskottchen">
-    <div className="mascot-rays"><i/><i/><i/><i/><i/><i/><i/><i/></div>
-    <div className="mascot-face"><div className="eyes"><i/><i/></div><div className="cheeks"><i/><i/></div><div className="smile" /></div>
-    <div className="headphones"><i/><b/><em/></div>
-    <div className="mascot-caption"><Headphones size={13}/> good vibes only</div>
+  const kind = sky === "snow" ? "snowman" : sky === "rain" ? "rain" : "sun";
+  return <div className={`mascot mascot-${kind}`} aria-label={kind === "snowman" ? "METEORIFF Schneemann-Maskottchen" : kind === "rain" ? "METEORIFF Regenwolken-Maskottchen" : "METEORIFF Sonnen-Maskottchen"}>
+    {kind === "snowman" ? <>
+      <div className="snowman-hat"><i/></div>
+      <div className="snowman-body"/>
+      <div className="snowman-head"><i className="snowman-eye eye-one"/><i className="snowman-eye eye-two"/><i className="snowman-nose"/><i className="snowman-smile"/></div>
+      <div className="snowman-scarf"/>
+      <div className="snowman-arm arm-left"/><div className="snowman-arm arm-right"/>
+      <div className="snowman-headphones"><i/><b/></div>
+    </> : kind === "rain" ? <>
+      <div className="rain-mascot-cloud"><i/><b/><em/><span className="rain-face-eye eye-one"/><span className="rain-face-eye eye-two"/><span className="rain-face-smile"/></div>
+      <div className="rain-mascot-drops"><i/><i/><i/></div>
+      <div className="rain-mascot-headphones"/>
+    </> : <>
+      <div className="mascot-rays"><i/><i/><i/><i/><i/><i/><i/><i/></div>
+      <div className="mascot-face"><div className="eyes"><i/><i/></div><div className="cheeks"><i/><i/></div><div className="smile" /></div>
+      <div className="headphones"><i/><b/><em/></div>
+      <div className="mascot-caption"><Headphones size={13}/> good vibes only</div>
+    </>}
   </div>;
 }
 
