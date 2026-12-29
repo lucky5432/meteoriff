@@ -96,6 +96,20 @@ const featuredCities = [
 function FullPage({ route, language, city, setCity, forecast, weatherDays, weatherLoading, weatherError, moodMessages, moodIndex, setMoodIndex, onBack, onSelectCity }) {
   const [selectedTrackId, setSelectedTrackId] = useState(tracks[city.sky]?.id || "sunrise");
   const [chosenMood, setChosenMood] = useState("bright");
+  const moodProfiles = {
+    bright:{emoji:"☀️",de:"GOLDEN STATE",nameDe:"Sonnenkind",nameEn:"Sun chaser",color:"gold",lineDe:"Du bringst heute dein eigenes Licht mit.",lineEn:"You bring your own light today.",track:"Sunrise Above the Clouds"},
+    calm:{emoji:"🌊",de:"OCEAN MIND",nameDe:"Ruhiger Ozean",nameEn:"Ocean soul",color:"blue",lineDe:"Deine Stärke liegt heute in deiner Ruhe.",lineEn:"Your strength today is in your calm.",track:"Above the Sky"},
+    blue:{emoji:"🌧️",de:"SOFT RAIN",nameDe:"Leise Gedanken",nameEn:"Quiet thinker",color:"rain",lineDe:"Auch ein stiller Tag kann dich weiterbringen.",lineEn:"Even a quiet day can move you forward.",track:"Rainfall Memories"},
+    bold:{emoji:"⚡",de:"ELECTRIC SOUL",nameDe:"Pure Energie",nameEn:"Electric spirit",color:"storm",lineDe:"Du hast heute Energie, Dinge in Bewegung zu bringen.",lineEn:"You have the energy to set things in motion.",track:"Thunderbolt"},
+    dreamy:{emoji:"🌙",de:"MIDNIGHT GLOW",nameDe:"Nachtträumer",nameEn:"Night dreamer",color:"night",lineDe:"Gönn dir Raum für Ruhe und neue Gedanken.",lineEn:"Make room for rest and new thoughts.",track:"After Dark"}
+  };
+  const activeMood = moodProfiles[chosenMood];
+  const shareMood = async () => {
+    const title = en ? "My METEORIFF Mood DNA" : "Meine METEORIFF Mood DNA";
+    const message = en ? "My mood today: " + activeMood.nameEn + " — " + activeMood.lineEn + " Soundtrack: " + activeMood.track + ". Discover your mood: https://meteoriff.pages.dev/mood/" : "Mein Mood heute: " + activeMood.nameDe + " — " + activeMood.lineDe + " Soundtrack: " + activeMood.track + ". Entdecke deinen Mood: https://meteoriff.pages.dev/mood/";
+    try { if (navigator.share) await navigator.share({title:title,text:message,url:"https://meteoriff.pages.dev/mood/"}); else if (navigator.clipboard) { await navigator.clipboard.writeText(message); window.alert(en?"Mood copied to clipboard.":"Mood wurde kopiert."); } else window.prompt(en?"Copy your mood:":"Kopiere deinen Mood:",message); }
+    catch (error) { if (error && error.name !== "AbortError") window.prompt(en?"Copy your mood:":"Kopiere deinen Mood:",message); }
+  };
   const [cityQuery, setCityQuery] = useState("");
   const [cityResults, setCityResults] = useState([]);
   const [citySearching, setCitySearching] = useState(false);
@@ -154,7 +168,7 @@ function FullPage({ route, language, city, setCity, forecast, weatherDays, weath
   return <section className="content-page">
     <button className="page-back" onClick={onBack}><span aria-hidden="true">←</span> {language === "EN" ? "Back" : "Zurück"}</button>
     <div className="page-heading"><span className="eyebrow">{en?"A LITTLE DAILY MAGIC":"TÄGLICH EIN KLEINES WUNDER"}</span><h1>{en?"Your mood. Your forecast.":"Dein Mood. Dein Wetter."}</h1><p>{en?"A small thought for whatever the sky brings today.":"Ein kleiner Gedanke – ganz gleich, was der Himmel heute bringt."}</p></div>
-    <div className="mood-orbit">
+    <div className={"mood-orbit mood-world-"+activeMood.color}>
       <div className="mood-orbit-top"><span className="eyebrow">{en?"YOUR MOMENT, YOUR WAY":"DEIN MOMENT, DEIN GEFÜHL"}</span><span className="mood-live-dot"/> <small>{en?"MOOD CHECK-IN":"STIMMUNGS-CHECK-IN"}</small></div>
       <h2>{en?"How are you feeling right now?":"Wie fühlst du dich gerade?"}</h2>
       <p>{en?"Pick the feeling closest to you. METEORIFF will shape a little moment around it.":"Wähle das Gefühl, das gerade am besten passt. METEORIFF gestaltet daraus deinen kleinen Moment."}</p>
@@ -164,6 +178,12 @@ function FullPage({ route, language, city, setCity, forecast, weatherDays, weath
       <div className="mood-result">
         <div><span className="eyebrow">{en?"YOUR METEORIFF MOMENT":"DEIN METEORIFF-MOMENT"}</span><p>{({bright:en?"Let lightness take up space today.":"Heute darf sich Leichtigkeit gross anfühlen.",calm:en?"You don't have to solve it all today. One calm moment is enough.":"Du musst nicht alles heute lösen. Ein ruhiger Moment reicht.",blue:en?"You are allowed to move slowly. That is still moving forward.":"Du darfst langsam sein. Auch das ist ein Weg nach vorn.",bold:en?"Your energy can be the beginning of something good.":"Deine Energie ist heute der Anfang von etwas Gutem.",dreamy:en?"Not every day has to be loud to be special.":"Nicht jeder Tag muss laut sein, um besonders zu sein."})[chosenMood]}</p></div>
         <div className="mood-result-track"><Music2/><span>{en?"SOUNDTRACK MATCH":"PASSENDER SOUNDTRACK"}</span><strong>{({bright:"Sunrise Above the Clouds",calm:"Above the Sky",blue:"Rainfall Memories",bold:"Thunderbolt",dreamy:"After Dark"})[chosenMood]}</strong></div>
+      </div>
+      <div className="mood-dna-card">
+        <div className="mood-dna-top"><span>{en?"YOUR MOOD DNA":"DEINE MOOD DNA"}</span><span>METEORIFF ✦</span></div>
+        <div className="mood-dna-main"><span className="mood-dna-emoji">{activeMood.emoji}</span><div><small>{en?"TODAY'S MOOD SIGNATURE":"DEINE STIMMUNGS-SIGNATUR"}</small><h3>{en?activeMood.nameEn:activeMood.nameDe}</h3><strong>{activeMood[en?"en":"de"]}</strong></div></div>
+        <p>{en?activeMood.lineEn:activeMood.lineDe}</p>
+        <div className="mood-dna-footer"><span><Music2/> {activeMood.track}</span><button type="button" onClick={shareMood}>{en?"Share my Mood":"Mood teilen"} <span>↗</span></button></div>
       </div>
     </div>
     <div className="daily-mood-card"><Sparkles/><span className="eyebrow">{en?"A THOUGHT FOR TODAY":"EIN GEDANKE FÜR HEUTE"}</span><blockquote>“{moodMessages[moodIndex]}”</blockquote><button onClick={()=>setMoodIndex((moodIndex+1)%moodMessages.length)}>{en?"Surprise me with another":"Neuer Gedanke"} <span>↗</span></button></div>
