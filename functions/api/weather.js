@@ -17,7 +17,8 @@ export async function onRequestGet(context) {
   endpoint.searchParams.set("days", "3");
   endpoint.searchParams.set("aqi", "no");
   endpoint.searchParams.set("alerts", "no");
-  endpoint.searchParams.set("lang", "de");
+  const language = url.searchParams.get("lang") === "en" ? "en" : "de";
+  endpoint.searchParams.set("lang", language);
 
   try {
     const upstream = await fetch(endpoint.toString(), {
