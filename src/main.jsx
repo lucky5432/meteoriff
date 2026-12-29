@@ -432,7 +432,7 @@ function HilltopBanner({ language }) {
           s = d.createElement('script'),
           l = d.currentScript || d.scripts[d.scripts.length - 1];
       s.settings = kawv || {};
-      s.src = "//unfoldedtrade.com/b.XTVosydXGJlT0eYwWacz/-eIm/9UuqZpU/l/kfPQTmc/3/OyT/kZ3OOSD/kutjNdzIch5WOoTzcr5/Mxwf";
+      s.src = "//unfoldedtrade.com/b.XCVEsGdbGhl/0SYmW/cm/aermc9BuoZNUSldkZPBTKci3/O/Tak/3DOnDHknt/NGzyco5aOQTUcx5GMqwj";
       s.async = true;
       s.referrerPolicy = 'no-referrer-when-downgrade';
       l.parentNode.insertBefore(s, l);
