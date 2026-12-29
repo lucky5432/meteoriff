@@ -237,6 +237,9 @@ function MusicLibrary({ language, city, selectedTrackId, onSelectTrack }) {
 function App() {
   const [city, setCity] = useState(cities[0]);
   const [query, setQuery] = useState("");
+  const [cityResults, setCityResults] = useState([]);
+  const [citySearchLoading, setCitySearchLoading] = useState(false);
+  const [citySearchError, setCitySearchError] = useState("");
   const [playing, setPlaying] = useState(false);
   const homeAudioRef = useRef(null);
   const audioUnlockedRef = useRef(false);
@@ -334,6 +337,35 @@ function App() {
     loadWeather();
     return () => { cancelled = true; };
   }, [city.name, language]);
+  useEffect(() => {
+    const term = query.trim();
+    if (term.length < 2) {
+      setCityResults([]);
+      setCitySearchError("");
+      setCitySearchLoading(false);
+      return;
+    }
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      setCitySearchLoading(true);
+      setCitySearchError("");
+      try {
+        const response = await fetch(`/api/cities?q=${encodeURIComponent(term)}`);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || (language === "EN" ? "City search failed." : "Stadtsuche fehlgeschlagen."));
+        if (!cancelled) setCityResults(Array.isArray(data) ? data : []);
+      } catch (error) {
+        if (!cancelled) {
+          setCityResults([]);
+          setCitySearchError(error.message || (language === "EN" ? "City search unavailable." : "Stadtsuche momentan nicht verfügbar."));
+        }
+      } finally {
+        if (!cancelled) setCitySearchLoading(false);
+      }
+    }, 300);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [query, language]);
+
   const track = musicLibrary.find(item => item.id === (city.weatherTrackId || tracks[city.sky]?.id)) || tracks[city.sky];
   useEffect(() => {
     const audio = homeAudioRef.current;
@@ -400,8 +432,7 @@ function App() {
     ? [{t:copy[language].nowTime,v:3,k:"snow"},{t:"15 Uhr",v:2,k:"snow"},{t:"18 Uhr",v:1,k:"cloud"},{t:"21 Uhr",v:0,k:"moon"},{t:"00 Uhr",v:-1,k:"moon"}]
     : [{t:copy[language].nowTime,v:city.temp,k:"sun"},{t:"15 Uhr",v:city.temp+2,k:"sun"},{t:"18 Uhr",v:city.temp,k:"cloudsun"},{t:"21 Uhr",v:city.temp-3,k:"moon"},{t:"00 Uhr",v:city.temp-4,k:"moon"}], [city, language]);
   const forecast = weatherHourly.length ? weatherHourly : demoForecast;
-  const filtered = cities.filter(c => (c.name+" "+c.country).toLowerCase().includes(query.toLowerCase()));
-  const chooseCity = c => { setCity(c); setQuery(""); setShowSearch(false); };
+  const chooseCity = c => { setCity(previous => ({...previous, name:c.name, country:c.country || c.region || previous.country})); setQuery(""); setCityResults([]); setCitySearchError(""); setShowSearch(false); };
   const iconFor = k => k === "rain" ? <CloudRain/> : k === "cloud" ? <Cloud/> : k === "moon" ? <Moon/> : k === "snow" ? <Cloud/> : k === "cloudsun" ? <CloudSun/> : <Sun/>;
 
   return <main className="app-shell">
@@ -412,7 +443,7 @@ function App() {
     </header>
 
     {route === "home" && <audio ref={homeAudioRef} loop preload="auto" onEnded={()=>setHomePlaying(false)} onError={()=>setHomePlaying(false)} />}
-    {route === "home" && showSearch && <div className="search-popover"><Search size={18}/><input autoFocus value={query} onChange={e=>setQuery(e.target.value)} placeholder={tr.search}/><button onClick={()=>setShowSearch(false)}>{tr.close}</button>{query && <div className="search-results">{filtered.map(c=><button key={c.name} onClick={()=>chooseCity(c)}>{c.name}, {tr.countries[c.country] || c.country}</button>)}{filtered.length===0&&<p>{tr.noCity}</p>}</div>}</div>}
+    {route === "home" && showSearch && <div className="search-popover"><Search size={18}/><input autoFocus value={query} onChange={e=>setQuery(e.target.value)} placeholder={tr.search}/><button onClick={()=>setShowSearch(false)}>{tr.close}</button>{query.trim().length >= 2 && <div className="search-results">{citySearchLoading && <p>{language === "EN" ? "Searching cities…" : "Städte werden gesucht…"}</p>}{citySearchError && <p>{citySearchError}</p>}{!citySearchLoading && !citySearchError && cityResults.map((c,i)=><button key={`${c.id || c.name}-${c.country}-${i}`} onClick={()=>chooseCity(c)}>{c.name}{c.region ? `, ${c.region}` : ""}, {c.country}</button>)}{!citySearchLoading && !citySearchError && cityResults.length===0 && <p>{language === "EN" ? "No cities found. Try another spelling." : "Keine Stadt gefunden. Versuche eine andere Schreibweise."}</p>}</div>}</div>}
 
     {route === "home" && <section className={`hero hero-${city.sky}`}>
       <WeatherScene sky={city.sky}/>
