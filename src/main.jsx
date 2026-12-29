@@ -14,18 +14,18 @@ const tracks = {
   sunny: { id: "sunrise", title: "Sunrise Above the Clouds", subtitle: "SUNRISE · MELODIC HOUSE", file: "/music/SUNRISE%20ABOVE%20THE%20CLOUDS.mp3", cover: "/covers/514CEE7F-20FF-48D0-B3F3-C209027BC8E0.png" },
   rain: { id: "rainfall", title: "Rainfall Memories", subtitle: "RAIN · ATMOSPHERIC CHILL", file: "/music/RAINFALL%20MEMORIES.mp3", cover: "/covers/BDDAFE3B-BFFE-4D53-8FD5-75CC4ED9A307.png" },
   cloud: { id: "above", title: "Above the Sky", subtitle: "CLOUDS · DREAMY PROGRESSIVE", file: "/music/ABOVE%20THE%20SKY.mp3", cover: "/covers/28752CAA-A2F2-4939-987F-DD815EE9982B.png" },
-  snow: { id: "frozen", title: "Frozen Kingdom", subtitle: "SNOW · CINEMATIC AMBIENT", file: "/music/FROZEN%20KINGDOM.mp3" }
+  snow: { id: "frozen", title: "Frozen Kingdom", subtitle: "SNOW · CINEMATIC AMBIENT", file: "/music/FROZEN%20KINGDOM.mp3", cover: "/covers/C5924D32-EE12-4F25-B26A-33935AB489E0.png" }
 };
 
 const musicLibrary = [
-  { id: "sunrise", title: "Sunrise Above the Clouds", mood: "Sunshine", file: "/music/SUNRISE%20ABOVE%20THE%20CLOUDS.mp3" },
-  { id: "rainfall", title: "Rainfall Memories", mood: "Rain", file: "/music/RAINFALL%20MEMORIES.mp3" },
+  { id: "sunrise", title: "Sunrise Above the Clouds", mood: "Sunshine", file: "/music/SUNRISE%20ABOVE%20THE%20CLOUDS.mp3", cover: "/covers/28752CAA-A2F2-4939-987F-DD815EE9982B.png" },
+  { id: "rainfall", title: "Rainfall Memories", mood: "Rain", file: "/music/RAINFALL%20MEMORIES.mp3", cover: "/covers/BDDAFE3B-BFFE-4D53-8FD5-75CC4ED9A307.png" },
   { id: "thunderbolt", title: "Thunderbolt", mood: "Thunderstorm", file: "/music/THUNDERBOLT.mp3", cover: "/covers/CEC1436F-5905-48E7-99ED-8EE50BCB0D37.png" },
   { id: "frozen", title: "Frozen Kingdom", mood: "Snow & Ice", file: "/music/FROZEN%20KINGDOM.mp3" },
-  { id: "above", title: "Above the Sky", mood: "Cloudy skies", file: "/music/ABOVE%20THE%20SKY.mp3" },
+  { id: "above", title: "Above the Sky", mood: "Cloudy skies", file: "/music/ABOVE%20THE%20SKY.mp3", cover: "/covers/514CEE7F-20FF-48D0-B3F3-C209027BC8E0.png" },
   { id: "summer", title: "Summer Pulse", mood: "Summer & Heat", file: "/music/SUMMER%20PULSE.mp3", cover: "/covers/0FD59DE2-00F7-4D56-9AB8-256D5E0EBED7.png" },
   { id: "afterdark", title: "After Dark", mood: "Night", file: "/music/AFTER%20DARK.mp3", cover: "/covers/03D61427-305A-4FE4-BD3F-53E6F2ACCD35.png" },
-  { id: "rainbow", title: "Rainbow Horizon", mood: "After the rain", file: "/music/RAINBOW%20HORIZON.mp3" }
+  { id: "rainbow", title: "Rainbow Horizon", mood: "After the rain", file: "/music/RAINBOW%20HORIZON.mp3", cover: "/covers/BF59BB0B-80D8-42B5-B623-349A488DE24B.png" }
 ];
 
 
