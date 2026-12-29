@@ -32,7 +32,7 @@ for (const page of pages) {
   const content = `<main class="seo-prerender"><nav aria-label="METEORIFF"><a href="${base}/${page.lang}/">METEORIFF</a>${nav[page.lang].map(([label,href])=>` <a href="${base}${href}">${escapeHtml(label)}</a>`).join("")}</nav><header><h1>${escapeHtml(page.heading)}</h1><p>${escapeHtml(page.intro)}</p></header>${page.sections.map(([heading,body])=>`<section><h2>${escapeHtml(heading)}</h2><p>${escapeHtml(body)}</p></section>`).join("")}<footer><p>METEORIFF · ${page.lang.toUpperCase()}</p></footer></main>`;
   let html = template
     .replace('<html lang="en">', `<html lang="${page.lang}">`)
-    .replace(/<title>.*?<\\/title>/s, `<title>${escapeHtml(page.title)}</title>`)
+    .replace(/<title>.*?<\/title>/s, `<title>${escapeHtml(page.title)}</title>`)
     .replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${escapeHtml(page.description)}" />`)
     .replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${escapeHtml(page.title)}" />`)
     .replace(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${escapeHtml(page.description)}" />`)
