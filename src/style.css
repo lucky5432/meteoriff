@@ -148,3 +148,30 @@
  .mood-orbit .mood-choice small{font-size:10px}
  .mood-result{margin-top:14px}
 }
+
+/* Mood DNA card and living mood atmospheres */
+.mood-orbit{isolation:isolate;transition:background .55s ease,border-color .55s ease}
+.mood-orbit:after{content:"";position:absolute;z-index:-1;inset:-35%;pointer-events:none;opacity:.42;filter:blur(28px);background:radial-gradient(circle at 20% 25%,rgba(255,203,116,.24),transparent 28%),radial-gradient(circle at 78% 70%,rgba(84,183,255,.2),transparent 32%);animation:moodAtmosphere 18s ease-in-out infinite alternate}
+.mood-world-gold{background:radial-gradient(ellipse at 88% 8%,rgba(255,192,94,.26),transparent 38%),linear-gradient(145deg,rgba(26,62,99,.98),rgba(7,23,46,.98))!important}
+.mood-world-blue{background:radial-gradient(ellipse at 85% 10%,rgba(79,178,229,.26),transparent 42%),linear-gradient(145deg,rgba(17,61,91,.98),rgba(6,24,48,.98))!important}
+.mood-world-rain{background:radial-gradient(ellipse at 85% 8%,rgba(131,161,198,.25),transparent 38%),linear-gradient(145deg,rgba(30,53,83,.98),rgba(7,20,42,.98))!important}
+.mood-world-storm{background:radial-gradient(ellipse at 85% 8%,rgba(162,123,255,.24),transparent 38%),linear-gradient(145deg,rgba(42,43,88,.98),rgba(7,19,43,.98))!important}
+.mood-world-night{background:radial-gradient(ellipse at 85% 8%,rgba(102,128,226,.25),transparent 38%),linear-gradient(145deg,rgba(18,35,78,.98),rgba(4,13,34,.98))!important}
+.mood-dna-card{position:relative;margin-top:20px;padding:20px 21px;border:1px solid rgba(131,213,255,.4);border-radius:20px;overflow:hidden;background:linear-gradient(125deg,rgba(8,22,45,.88),rgba(29,67,104,.72));box-shadow:0 16px 40px rgba(0,0,0,.2)}
+.mood-dna-card:before{content:"";position:absolute;width:190px;height:190px;right:-80px;top:-100px;border:1px solid rgba(132,218,255,.22);border-radius:50%;box-shadow:0 0 0 18px rgba(132,218,255,.035),0 0 0 38px rgba(132,218,255,.025);pointer-events:none}
+.mood-dna-top{display:flex;justify-content:space-between;gap:12px;color:#88dfff;font-size:9px;font-weight:800;letter-spacing:2px}
+.mood-dna-top span:last-child{color:#c5d6e9}
+.mood-dna-main{display:flex;align-items:center;gap:16px;margin:22px 0 12px}
+.mood-dna-emoji{width:64px;height:64px;display:grid;place-items:center;border-radius:18px;background:linear-gradient(145deg,rgba(255,206,128,.22),rgba(86,167,219,.16));font-size:34px;border:1px solid rgba(166,216,255,.24)}
+.mood-dna-main small{color:#91cfe9;font-size:9px;letter-spacing:1.5px;font-weight:800}
+.mood-dna-main h3{margin:4px 0;font:700 24px/1.1 'Space Grotesk'}
+.mood-dna-main strong{font-size:10px;letter-spacing:2px;color:#ffd48a}
+.mood-dna-card>p{margin:10px 0 18px;color:#d5e4f4;font-size:14px}
+.mood-dna-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:14px;border-top:1px solid rgba(160,204,239,.16)}
+.mood-dna-footer>span{display:flex;align-items:center;gap:7px;color:#c2d5e9;font-size:11px}
+.mood-dna-footer>span svg{width:15px;height:15px;color:#ffd17c}
+.mood-dna-footer button{-webkit-appearance:none;appearance:none;border:1px solid rgba(126,220,255,.55);border-radius:30px;padding:10px 16px;background:linear-gradient(110deg,rgba(54,131,181,.38),rgba(43,78,130,.36));color:#f5fbff;font-size:12px;font-weight:750}
+.mood-dna-footer button:active{transform:scale(.98)}
+@keyframes moodAtmosphere{0%{transform:translate3d(-2%,0,0) scale(.96)}100%{transform:translate3d(3%,2%,0) scale(1.05)}}
+@media(prefers-reduced-motion:reduce){.mood-orbit:after{animation:none}.mood-choice{transition:none}}
+@media(max-width:700px){.mood-dna-card{padding:17px 15px}.mood-dna-main h3{font-size:21px}.mood-dna-footer{align-items:flex-start}.mood-dna-footer button{width:100%}}
