@@ -308,3 +308,23 @@ footer{display:flex;justify-content:space-between;gap:15px;padding:19px 5%;color
 .should-go-unavailable .should-go-status{color:#ffd38c}
 .should-go-footnote{margin-top:13px;color:#91a9c6;font-size:10px;line-height:1.5}
 @media(max-width:680px){.should-go-section{padding:34px 16px 44px}.should-go-card{padding:16px;border-radius:21px}.should-go-activities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.should-go-activities button{justify-content:flex-start;padding:10px 9px;font-size:11px}.should-go-result{padding:16px}.should-go-result h3{font-size:24px}.should-go-metrics{gap:6px}.should-go-metrics span{font-size:10px;padding:7px 8px}}
+
+
+/* Home page hierarchy: weather -> Should I Go -> experiences */
+.hero-experiences{position:relative!important;z-index:4;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;max-width:1320px;margin:0 auto 34px;padding:0 clamp(18px,4vw,64px);grid-template-columns:1.3fr repeat(3,minmax(0,1fr));grid-template-rows:minmax(150px,auto);gap:12px}
+.experience-sound{grid-row:auto!important;grid-column:auto!important}
+.home-experiences-section{position:relative;z-index:2;padding:0 0 42px}
+.should-go-section{padding-top:30px;padding-bottom:38px}
+@media(max-width:680px){
+  .hero{min-height:900px!important}
+  .hero-content{min-height:900px!important;padding:28px 18px 24px!important}
+  .hero-experiences{position:relative!important;top:auto!important;bottom:auto!important;left:auto!important;right:auto!important;margin:0 auto 24px;padding:0 14px;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:126px 112px 112px!important;gap:8px!important}
+  .experience-sound{grid-column:1/3!important;grid-row:auto!important}
+  .should-go-section{padding:26px 14px 30px}
+  .should-go-heading{margin-bottom:15px}
+  .should-go-heading h2{font-size:30px;margin:7px 0}
+  .should-go-heading p{font-size:12px}
+  .should-go-card{padding:14px}
+  .should-go-result{margin-top:13px}
+  .home-experiences-section{padding-bottom:28px}
+}
