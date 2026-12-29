@@ -18,11 +18,11 @@ const tracks = {
 };
 
 const musicLibrary = [
-  { id: "sunrise", title: "Sunrise Above the Clouds", mood: "Sunshine", file: "/music/SUNRISE%20ABOVE%20THE%20CLOUDS.mp3", cover: "/covers/28752CAA-A2F2-4939-987F-DD815EE9982B.png" },
+  { id: "sunrise", title: "Sunrise Above the Clouds", mood: "Sunshine", file: "/music/SUNRISE%20ABOVE%20THE%20CLOUDS.mp3", cover: "/covers/514CEE7F-20FF-48D0-B3F3-C209027BC8E0.png" },
   { id: "rainfall", title: "Rainfall Memories", mood: "Rain", file: "/music/RAINFALL%20MEMORIES.mp3", cover: "/covers/BDDAFE3B-BFFE-4D53-8FD5-75CC4ED9A307.png" },
   { id: "thunderbolt", title: "Thunderbolt", mood: "Thunderstorm", file: "/music/THUNDERBOLT.mp3", cover: "/covers/CEC1436F-5905-48E7-99ED-8EE50BCB0D37.png" },
-  { id: "frozen", title: "Frozen Kingdom", mood: "Snow & Ice", file: "/music/FROZEN%20KINGDOM.mp3" },
-  { id: "above", title: "Above the Sky", mood: "Cloudy skies", file: "/music/ABOVE%20THE%20SKY.mp3", cover: "/covers/514CEE7F-20FF-48D0-B3F3-C209027BC8E0.png" },
+  { id: "frozen", title: "Frozen Kingdom", mood: "Snow & Ice", file: "/music/FROZEN%20KINGDOM.mp3", cover: "/covers/C5924D32-EE12-4F25-B26A-33935AB489E0.png" },
+  { id: "above", title: "Above the Sky", mood: "Cloudy skies", file: "/music/ABOVE%20THE%20SKY.mp3", cover: "/covers/28752CAA-A2F2-4939-987F-DD815EE9982B.png" },
   { id: "summer", title: "Summer Pulse", mood: "Summer & Heat", file: "/music/SUMMER%20PULSE.mp3", cover: "/covers/0FD59DE2-00F7-4D56-9AB8-256D5E0EBED7.png" },
   { id: "afterdark", title: "After Dark", mood: "Night", file: "/music/AFTER%20DARK.mp3", cover: "/covers/03D61427-305A-4FE4-BD3F-53E6F2ACCD35.png" },
   { id: "rainbow", title: "Rainbow Horizon", mood: "After the rain", file: "/music/RAINBOW%20HORIZON.mp3", cover: "/covers/BF59BB0B-80D8-42B5-B623-349A488DE24B.png" }
@@ -204,7 +204,7 @@ function MusicLibrary({ language, city, selectedTrackId, onSelectTrack }) {
   return <section className="meteoriff-music-library">
     <div className="page-heading"><span className="eyebrow">METEORIFF ORIGINAL SOUNDTRACK</span><h1>{en ? "A soundtrack for every sky." : "Jeder Himmel hat seinen Sound."}</h1><p>{en ? "Eight original instrumentals, matched to weather and mood." : "Acht eigene Instrumentals – passend zu Wetter und Stimmung."}</p></div>
     <div className="music-feature">
-      <div className="music-feature-art"><div className="feature-sun"/></div>
+      <div className="music-feature-art"><img src={active.cover} alt={active.title+" cover"} /><div className="feature-sun"/></div>
       <div className="music-player-content">
         <span className="eyebrow">{en ? "NOW SELECTED" : "AUSGEWÄHLTER TRACK"}</span>
         <h2>{active.title}</h2>
