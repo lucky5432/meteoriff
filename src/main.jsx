@@ -524,7 +524,29 @@ function App() {
         <div className="forecast-strip"><div className="strip-title">{tr.hourly}</div>{forecast.map((f,i)=><div className={i===0?"forecast-item current":"forecast-item"} key={f.t}><small>{f.t}</small>{iconFor(f.k)}<strong>{f.v}°</strong></div>)}</div>
         <div className="week-strip"><div className="strip-title">{tr.days}</div>{(weatherDays.length ? weatherDays : tr.weekDays.map((d,i)=>({label:d,max:city.temp+2-i,min:city.temp-5-i,sky:i===2?"rain":i===1?"cloudsun":"sun"}))).map((d,i)=><div className="week-item" key={d.label+i}><small>{d.label}</small>{iconFor(d.sky)}<strong>{d.max}°</strong><span>{d.min}°</span></div>)}</div>
       </div>
-      <div className="hero-bottom"><button onClick={()=>navigate("music")}><Music2/><span>{tr.actions[0]}</span></button><button onClick={async()=>{try{if(navigator.share){await navigator.share({title:"METEORIFF",text:city.name+" "+city.temp+"°C – "+condition,url:location.href});}else{await navigator.clipboard.writeText(location.href);setNotice(language==="EN"?"Link copied":"Link kopiert");}}catch(e){setNotice(language==="EN"?"Sharing unavailable":"Teilen nicht verfügbar");}}}><Share2/><span>{tr.actions[1]}</span></button><button onClick={()=>navigate("mood")}><Smile/><span>{tr.actions[2]}</span></button><button onClick={()=>navigate("weather")}><Sparkles/><span>{tr.actions[3]}</span></button><button onClick={()=>navigate("cities")}><Globe2/><span>{tr.actions[4]}</span></button></div>
+      <div className="hero-experiences">
+        <button className="experience-card experience-sound" onClick={()=>navigate("music")} style={{"--experience-cover":`url("${track.cover}")`}}>
+          <span className="experience-kicker"><span className="experience-pulse"/> {language==="EN"?"THE SOUND OF RIGHT NOW":"DER SOUND VON JETZT"}</span>
+          <span className="experience-main-title">{language==="EN"?"Your sky. Your sound.":"Dein Himmel. Dein Sound."}</span>
+          <span className="experience-description">{language==="EN"?"A soundtrack made for the weather above you.":"Ein Soundtrack, passend zu deinem aktuellen Wetter."}</span>
+          <span className="experience-footer"><span className="experience-cover"><img src={track.cover} alt="" /></span><span className="experience-track"><strong>{track.title}</strong><small>{language==="EN"?"YOUR WEATHER SOUNDTRACK":"DEIN WETTER-SOUNDTRACK"}</small></span><span className="experience-arrow">↗</span></span>
+        </button>
+        <button className="experience-card experience-mood" onClick={()=>navigate("mood")}>
+          <span className="experience-icon"><Smile/></span><span className="experience-kicker">{language==="EN"?"A LITTLE DAILY MAGIC":"DEIN TÄGLICHER MOMENT"}</span>
+          <strong>{language==="EN"?"Mood of the day":"Mood des Tages"}</strong>
+          <small>{language==="EN"?"Fresh thoughts. Your kind of mood.":"Neue Gedanken. Passend zu deiner Stimmung."}</small><span className="experience-arrow">↗</span>
+        </button>
+        <button className="experience-card experience-world" onClick={()=>navigate("cities")}>
+          <span className="experience-icon"><Globe2/></span><span className="experience-kicker">{language==="EN"?"EXPLORE THE PLANET":"ENTDECKE DIE WELT"}</span>
+          <strong>{language==="EN"?"World Sky":"Wetter weltweit"}</strong>
+          <small>{language==="EN"?"Step into weather around the world.":"Entdecke Wetterwelten rund um den Globus."}</small><span className="experience-arrow">↗</span>
+        </button>
+        <button className="experience-card experience-share" onClick={async()=>{try{if(navigator.share){await navigator.share({title:"METEORIFF",text:city.name+" "+city.temp+"°C – "+condition,url:location.href});}else{await navigator.clipboard.writeText(location.href);setNotice(language==="EN"?"Skyprint link copied":"Skyprint-Link kopiert");}}catch(e){setNotice(language==="EN"?"Sharing unavailable":"Teilen nicht verfügbar");}}}>
+          <span className="experience-icon"><Share2/></span><span className="experience-kicker">{language==="EN"?"CAPTURE THIS MOMENT":"HALTE DEN MOMENT FEST"}</span>
+          <strong>{language==="EN"?"Create your Skyprint":"Dein Skyprint"}</strong>
+          <small>{language==="EN"?"A weather card worth sharing.":"Deine Wetterstimmung als Share-Karte."}</small><span className="experience-arrow">↗</span>
+        </button>
+      </div>
     </section>}
     {route !== "home" && <FullPage route={route} language={language} city={city} setCity={setCity} forecast={forecast} weatherDays={weatherDays} weatherLoading={weatherLoading} weatherError={weatherError} moodMessages={moodMessages} moodIndex={moodIndex} setMoodIndex={setMoodIndex} onBack={()=>navigate(route === "weather" && returnRoute === "cities" ? "cities" : "home")} onSelectCity={()=>setReturnRoute("cities")}/>}
     {panel && route === "home" && <section className="detail-panel"><button onClick={()=>{setPanel("");setNotice("");}}>{tr.close} ✕</button><h2>{panel==="Weather"?(language==="EN"?"Weather forecast":"Wettervorhersage"):panel==="Music"?(language==="EN"?"Weather soundtracks":"Wetter-Soundtracks"):panel==="Cities"?(language==="EN"?"Explore cities":"Städte entdecken"):(language==="EN"?"Daily mood":"Tages-Mood")}</h2>{notice && <p>{notice}</p>}{panel==="Cities" && cities.map(c=><button key={c.name} onClick={()=>{chooseCity(c);setPanel("");}}>{c.name}, {tr.countries[c.country]||c.country} · {c.temp}°C</button>)}{panel==="Weather" && <p>{city.name}: {forecast.map(x=>x.t+" "+x.v+"°").join(" · ")}</p>}{panel==="Music" && <p>{language==="EN"?"Audio tracks are not connected yet; playback is not available.":"Musikdateien sind noch nicht eingebunden; Wiedergabe ist noch nicht verfügbar."} {track.title}</p>}{panel==="Mood" && <><p>{moodMessages[moodIndex]}</p><button onClick={()=>setMoodIndex((moodIndex+1)%moodMessages.length)}>{language==="EN"?"Another mood":"Neuer Mood"}</button></>}</section>}
