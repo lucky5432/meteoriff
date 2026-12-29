@@ -138,8 +138,8 @@ function FullPage({ route, language, city, setCity, forecast, weatherDays, weath
     <div className="page-heading"><span className="eyebrow">{en?"LIVE CONDITIONS":"AKTUELLE BEDINGUNGEN"}</span><h1>{en?"Weather forecast":"Wettervorhersage"}</h1><p>{en?"A closer look at the weather where you are — or anywhere you choose.":"Alle wichtigen Wetterdaten für deinen Ort oder eine Stadt deiner Wahl."}</p></div>
     <div className="weather-detail-card"><div><span className="eyebrow">{city.name}, {city.country}</span><div className="detail-temp">{city.temp}°<small>C</small></div><h2>{city.condition || (en?"Loading live conditions…":"Lade aktuelle Wetterdaten…")}</h2></div><div className="detail-stats"><div><Wind/><span>{en?"Wind":"Wind"}</span><strong>{city.wind} km/h</strong></div><div><Droplets/><span>{en?"Humidity":"Luftfeuchtigkeit"}</span><strong>{city.humidity}%</strong></div><div><Sun/><span>{en?"Feels like":"Gefühlt"}</span><strong>{city.feel}°C</strong></div></div></div>
     {weatherLoading && <p className="page-muted">{en?"Updating live weather…":"Aktualisiere Wetterdaten…"}</p>}{weatherError && <p className="page-error">{weatherError}</p>}
-    <h2>{en?"Hourly forecast":"Stundenprognose"}</h2><div className="forecast-grid">{forecast.map((item,i)=><div className="forecast-card" key={item.t+i}><small>{item.t}</small><CloudSun/><strong>{item.v}°</strong></div>)}</div>
-    <h2>{en?"Multi-day outlook":"Weitere Tage"}</h2><div className="forecast-grid">{weatherDays.map((item,i)=><div className="forecast-card" key={item.label+i}><small>{item.label}</small><CloudSun/><strong>{item.max}°</strong><span>{item.min}°</span></div>)}</div>
+    <h2>{en?"Hourly forecast":"Stundenprognose"}</h2><div className="forecast-grid">{forecast.map((item,i)=><div className="forecast-card" key={item.t+i}><small>{item.t}</small>{iconFor(item.k)}<strong>{item.v}°</strong></div>)}</div>
+    <h2>{en?"Multi-day outlook":"Weitere Tage"}</h2><div className="forecast-grid">{weatherDays.map((item,i)=><div className="forecast-card" key={item.label+i}><small>{item.label}</small>{iconFor(item.sky)}<strong>{item.max}°</strong><span>{item.min}°</span></div>)}</div>
     <p className="page-note">{en?"Weather data updates automatically. Forecast availability depends on your WeatherAPI plan.":"Die Wetterdaten werden automatisch aktualisiert. Der verfügbare Prognosezeitraum hängt von deinem WeatherAPI-Tarif ab."}</p>
   </section>;
 
@@ -313,22 +313,32 @@ function App() {
         }));
 
         const now = Math.floor(Date.now() / 1000);
-        const hours = (data.forecast?.forecastday?.[0]?.hour || [])
+        const allHours = (data.forecast?.forecastday || []).flatMap(day => day.hour || []);
+        const hours = allHours
           .filter(hour => hour.time_epoch >= now)
-          .filter((hour, index) => index === 0 || index % 3 === 0)
+          .filter((hour, index) => index % 3 === 0)
           .slice(0, 5)
           .map(hour => ({
-            t: new Date(hour.time_epoch * 1000).toLocaleTimeString(language === "DE" ? "de-CH" : "en-GB", { hour: "2-digit", minute: "2-digit" }),
+            t: new Intl.DateTimeFormat(language === "DE" ? "de-CH" : "en-GB", {
+              timeZone: data.location?.tz_id || "UTC", hour: "2-digit", minute: "2-digit", hour12: false
+            }).format(new Date(hour.time_epoch * 1000)),
             v: Math.round(hour.temp_c),
-            k: hour.snow_cm > 0 ? "snow" : hour.precip_mm > 0 ? "rain" : hour.cloud > 65 ? "cloud" : "sun"
+            k: hour.snow_cm > 0 ? "snow"
+              : hour.will_it_snow ? "snow"
+              : hour.will_it_rain || hour.precip_mm > 0 ? "rain"
+              : hour.cloud > 65 ? "cloud" : "sun"
           }));
         setWeatherHourly(hours);
 
         const days = (data.forecast?.forecastday || []).map(day => ({
-          label: new Date(day.date + "T12:00:00").toLocaleDateString(language === "DE" ? "de-CH" : "en-GB", { weekday: "short" }),
+          label: new Date(day.date + "T12:00:00Z").toLocaleDateString(language === "DE" ? "de-CH" : "en-GB", {
+            weekday: "short", timeZone: data.location?.tz_id || "UTC"
+          }),
           max: Math.round(day.day.maxtemp_c),
           min: Math.round(day.day.mintemp_c),
-          sky: day.day.daily_snow_cm > 0 ? "snow" : day.day.daily_will_it_rain ? "rain" : day.day.avg_cloud > 65 ? "cloud" : "sun"
+          sky: day.day.daily_will_it_snow ? "snow"
+            : day.day.daily_will_it_rain ? "rain"
+            : day.day.avg_cloud > 65 ? "cloud" : "sun"
         }));
         setWeatherDays(days);
       } catch (error) {
