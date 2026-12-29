@@ -82,7 +82,7 @@ const featuredCities = [
   {name:"Rio de Janeiro",country:"Brazil"},{name:"Toronto",country:"Canada"}
 ];
 
-function FullPage({ route, language, city, setCity, forecast, weatherDays, weatherLoading, weatherError, moodMessages, moodIndex, setMoodIndex }) {
+function FullPage({ route, language, city, setCity, forecast, weatherDays, weatherLoading, weatherError, moodMessages, moodIndex, setMoodIndex, onBack }) {
   const [cityQuery, setCityQuery] = useState("");
   const [cityResults, setCityResults] = useState([]);
   const [citySearching, setCitySearching] = useState(false);
@@ -112,6 +112,7 @@ function FullPage({ route, language, city, setCity, forecast, weatherDays, weath
   };
 
   if (route === "cities") return <section className="content-page">
+    <button className="page-back" onClick={onBack}><span aria-hidden="true">←</span> {language === "EN" ? "Back" : "Zurück"}</button>
     <div className="page-heading"><span className="eyebrow">{en ? "EXPLORE THE WORLD" : "ENTDECKE DIE WELT"}</span><h1>{en ? "Weather in every city." : "Wetter in jeder Stadt."}</h1><p>{en ? "Find a place anywhere on Earth and see its live weather." : "Finde Orte auf der ganzen Welt und entdecke ihr aktuelles Wetter."}</p></div>
     <div className="city-search-large"><Search/><input value={cityQuery} onChange={e=>setCityQuery(e.target.value)} placeholder={en ? "Search a city or country…" : "Stadt oder Land suchen…"} />{citySearching && <span className="search-spinner">{en?"Searching…":"Suche…"}</span>}</div>
     {cityError && <p className="page-error">{cityError}</p>}
@@ -120,6 +121,7 @@ function FullPage({ route, language, city, setCity, forecast, weatherDays, weath
   </section>;
 
   if (route === "weather") return <section className="content-page">
+    <button className="page-back" onClick={onBack}><span aria-hidden="true">←</span> {language === "EN" ? "Back" : "Zurück"}</button>
     <div className="page-heading"><span className="eyebrow">{en?"LIVE CONDITIONS":"AKTUELLE BEDINGUNGEN"}</span><h1>{en?"Weather forecast":"Wettervorhersage"}</h1><p>{en?"A closer look at the weather where you are — or anywhere you choose.":"Alle wichtigen Wetterdaten für deinen Ort oder eine Stadt deiner Wahl."}</p></div>
     <div className="weather-detail-card"><div><span className="eyebrow">{city.name}, {city.country}</span><div className="detail-temp">{city.temp}°<small>C</small></div><h2>{city.condition || (en?"Loading live conditions…":"Lade aktuelle Wetterdaten…")}</h2></div><div className="detail-stats"><div><Wind/><span>{en?"Wind":"Wind"}</span><strong>{city.wind} km/h</strong></div><div><Droplets/><span>{en?"Humidity":"Luftfeuchtigkeit"}</span><strong>{city.humidity}%</strong></div><div><Sun/><span>{en?"Feels like":"Gefühlt"}</span><strong>{city.feel}°C</strong></div></div></div>
     {weatherLoading && <p className="page-muted">{en?"Updating live weather…":"Aktualisiere Wetterdaten…"}</p>}{weatherError && <p className="page-error">{weatherError}</p>}
@@ -129,6 +131,7 @@ function FullPage({ route, language, city, setCity, forecast, weatherDays, weath
   </section>;
 
   if (route === "music") return <section className="content-page">
+    <button className="page-back" onClick={onBack}><span aria-hidden="true">←</span> {language === "EN" ? "Back" : "Zurück"}</button>
     <div className="page-heading"><span className="eyebrow">METEORIFF SOUND</span><h1>{en?"A soundtrack for every sky.":"Jeder Himmel hat seinen Sound."}</h1><p>{en?"Discover original music moods inspired by weather, seasons and the moment.":"Entdecke Musikstimmungen inspiriert von Wetter, Jahreszeiten und dem Moment."}</p></div>
     <div className="music-feature"><div className="music-feature-art"><div className="feature-sun"/></div><div><span className="eyebrow">{en?"YOUR WEATHER MOOD":"DEIN WETTER-MOOD"}</span><h2>{tracks[city.sky].title}</h2><p>{en?"A soundtrack concept matched to the current weather in":"Ein Soundtrack-Konzept passend zum aktuellen Wetter in"} {city.name}.</p><span className="coming-soon">{en?"AUDIO PLAYER COMING SOON":"AUDIO-PLAYER FOLGT"}</span></div></div>
     <h2>{en?"Sound moods":"Soundwelten"}</h2><div className="mood-grid">{Object.entries(tracks).map(([key,track])=><div className="sound-card" key={key}><span className={"sound-art sound-"+key}><Music2/></span><strong>{track.title}</strong><small>{track.subtitle}</small><span className="page-muted">{en?"Original track planned":"Original-Track geplant"}</span></div>)}</div>
@@ -136,6 +139,7 @@ function FullPage({ route, language, city, setCity, forecast, weatherDays, weath
   </section>;
 
   return <section className="content-page">
+    <button className="page-back" onClick={onBack}><span aria-hidden="true">←</span> {language === "EN" ? "Back" : "Zurück"}</button>
     <div className="page-heading"><span className="eyebrow">{en?"A LITTLE DAILY MAGIC":"TÄGLICH EIN KLEINES WUNDER"}</span><h1>{en?"Your mood. Your forecast.":"Dein Mood. Dein Wetter."}</h1><p>{en?"A small thought for whatever the sky brings today.":"Ein kleiner Gedanke – ganz gleich, was der Himmel heute bringt."}</p></div>
     <div className="daily-mood-card"><Sparkles/><span className="eyebrow">{en?"TODAY'S METEORIFF THOUGHT":"DER METEORIFF-GEDANKE"}</span><blockquote>“{moodMessages[moodIndex]}”</blockquote><button onClick={()=>setMoodIndex((moodIndex+1)%moodMessages.length)}>{en?"Give me another":"Noch ein Gedanke"} <span>↗</span></button></div>
     <h2>{en?"The mood follows the weather":"Die Stimmung folgt dem Wetter"}</h2><div className="mood-grid"><div className="sound-card"><span className="sound-art sound-sunny"><Sun/></span><strong>{en?"Sunny energy":"Sonnenenergie"}</strong><small>{en?"Make room for joy.":"Mach Platz für Freude."}</small></div><div className="sound-card"><span className="sound-art sound-rain"><CloudRain/></span><strong>{en?"Rainy reset":"Regen-Neustart"}</strong><small>{en?"Slow down and breathe.":"Werde langsamer und atme."}</small></div><div className="sound-card"><span className="sound-art sound-snow"><Moon/></span><strong>{en?"Quiet moments":"Stille Momente"}</strong><small>{en?"Find beauty in the calm.":"Finde Schönes in der Ruhe."}</small></div></div>
@@ -287,7 +291,7 @@ function App() {
       </div>
       <div className="hero-bottom"><button onClick={()=>navigate("music")}><Music2/><span>{tr.actions[0]}</span></button><button onClick={async()=>{try{if(navigator.share){await navigator.share({title:"METEORIFF",text:city.name+" "+city.temp+"°C – "+condition,url:location.href});}else{await navigator.clipboard.writeText(location.href);setNotice(language==="EN"?"Link copied":"Link kopiert");}}catch(e){setNotice(language==="EN"?"Sharing unavailable":"Teilen nicht verfügbar");}}}><Share2/><span>{tr.actions[1]}</span></button><button onClick={()=>navigate("mood")}><Smile/><span>{tr.actions[2]}</span></button><button onClick={()=>navigate("weather")}><Sparkles/><span>{tr.actions[3]}</span></button><button onClick={()=>navigate("cities")}><Globe2/><span>{tr.actions[4]}</span></button></div>
     </section>}
-    {route !== "home" && <FullPage route={route} language={language} city={city} setCity={setCity} forecast={forecast} weatherDays={weatherDays} weatherLoading={weatherLoading} weatherError={weatherError} moodMessages={moodMessages} moodIndex={moodIndex} setMoodIndex={setMoodIndex}/>}
+    {route !== "home" && <FullPage route={route} language={language} city={city} setCity={setCity} forecast={forecast} weatherDays={weatherDays} weatherLoading={weatherLoading} weatherError={weatherError} moodMessages={moodMessages} moodIndex={moodIndex} setMoodIndex={setMoodIndex} onBack={()=>navigate("home")}/>}
     {panel && route === "home" && <section className="detail-panel"><button onClick={()=>{setPanel("");setNotice("");}}>{tr.close} ✕</button><h2>{panel==="Weather"?(language==="EN"?"Weather forecast":"Wettervorhersage"):panel==="Music"?(language==="EN"?"Weather soundtracks":"Wetter-Soundtracks"):panel==="Cities"?(language==="EN"?"Explore cities":"Städte entdecken"):(language==="EN"?"Daily mood":"Tages-Mood")}</h2>{notice && <p>{notice}</p>}{panel==="Cities" && cities.map(c=><button key={c.name} onClick={()=>{chooseCity(c);setPanel("");}}>{c.name}, {tr.countries[c.country]||c.country} · {c.temp}°C</button>)}{panel==="Weather" && <p>{city.name}: {forecast.map(x=>x.t+" "+x.v+"°").join(" · ")}</p>}{panel==="Music" && <p>{language==="EN"?"Audio tracks are not connected yet; playback is not available.":"Musikdateien sind noch nicht eingebunden; Wiedergabe ist noch nicht verfügbar."} {track.title}</p>}{panel==="Mood" && <><p>{moodMessages[moodIndex]}</p><button onClick={()=>setMoodIndex((moodIndex+1)%moodMessages.length)}>{language==="EN"?"Another mood":"Neuer Mood"}</button></>}</section>}
     <footer><span>© 2026 METEORIFF</span><span>WEATHER HAS A SOUNDTRACK <Music2 size={13}/></span><span>{tr.tagline}</span></footer>
   </main>;
