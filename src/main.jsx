@@ -100,6 +100,7 @@ function FullPage({ route, language, city, setCity, forecast, weatherDays, weath
   const [citySearching, setCitySearching] = useState(false);
   const [cityError, setCityError] = useState("");
   const en = language === "EN";
+  const iconFor = k => k === "rain" ? <CloudRain/> : k === "cloud" ? <Cloud/> : k === "moon" ? <Moon/> : k === "snow" ? <Cloud/> : k === "cloudsun" ? <CloudSun/> : <Sun/>;
   useEffect(() => {
     if (route !== "cities" || cityQuery.trim().length < 2) { setCityResults([]); setCityError(""); return; }
     let cancelled = false;
