@@ -54,8 +54,8 @@ const copy = {
   }
 };
 
-function WeatherScene({ sky }) {
-  return <div className={`scene scene-${sky}`} aria-label="Animierte Wetterlandschaft">
+function WeatherScene({ sky, isNight }) {
+  return <div className={`scene scene-${sky}${isNight ? " scene-night" : ""}`} aria-label="Animierte Wetterlandschaft">
     <div className="scene-glow" />
     <div className="sun-orb"><span /></div>
     <div className="moon-orb" />
@@ -74,10 +74,15 @@ function WeatherScene({ sky }) {
   </div>;
 }
 
-function Mascot({ sky }) {
-  const kind = sky === "snow" ? "snowman" : sky === "rain" ? "rain" : "sun";
-  return <div className={`mascot mascot-${kind}`} aria-label={kind === "snowman" ? "METEORIFF Schneemann-Maskottchen" : kind === "rain" ? "METEORIFF Regenwolken-Maskottchen" : "METEORIFF Sonnen-Maskottchen"}>
-    {kind === "snowman" ? <>
+function Mascot({ sky, isNight }) {
+  const kind = isNight ? "moon" : sky === "snow" ? "snowman" : sky === "rain" ? "rain" : "sun";
+  const labels = { moon: "METEORIFF Mond-Maskottchen", snowman: "METEORIFF Schneemann-Maskottchen", rain: "METEORIFF Regenwolken-Maskottchen", sun: "METEORIFF Sonnen-Maskottchen" };
+  return <div className={`mascot mascot-${kind}`} aria-label={labels[kind]}>
+    {kind === "moon" ? <>
+      <div className="moon-mascot-body"><span className="moon-mascot-crater crater-one"/><span className="moon-mascot-crater crater-two"/><span className="moon-mascot-eye eye-one"/><span className="moon-mascot-eye eye-two"/><span className="moon-mascot-cheek cheek-one"/><span className="moon-mascot-cheek cheek-two"/><span className="moon-mascot-smile"/></div>
+      <div className="moon-mascot-stars"><i>✦</i><b>✧</b><em>✦</em></div>
+      <div className="moon-mascot-headphones"><i/><b/><em/></div>
+    </> : kind === "snowman" ? <>
       <div className="snowman-hat"><i/></div>
       <div className="snowman-body"/>
       <div className="snowman-head"><i className="snowman-eye eye-one"/><i className="snowman-eye eye-two"/><i className="snowman-nose"/><i className="snowman-smile"/></div>
@@ -266,7 +271,7 @@ function FullPage({ route, language, city, setCity, forecast, weatherDays, weath
   const [citySearching, setCitySearching] = useState(false);
   const [cityError, setCityError] = useState("");
   const en = language === "EN";
-  const iconFor = k => k === "rain" ? <CloudRain/> : k === "cloud" ? <Cloud/> : k === "moon" ? <Moon/> : k === "snow" ? <Cloud/> : k === "cloudsun" ? <CloudSun/> : <Sun/>;
+  const iconFor = k => k === "rain" || k === "rain-night" ? <CloudRain/> : k === "cloud" ? <Cloud/> : k === "cloud-night" ? <CloudMoon/> : k === "moon" ? <Moon/> : k === "snow" ? <Cloud/> : k === "cloudsun" ? <CloudSun/> : <Sun/>;
   useEffect(() => {
     if (route !== "cities" || cityQuery.trim().length < 2) { setCityResults([]); setCityError(""); return; }
     let cancelled = false;
@@ -492,6 +497,7 @@ function App() {
   const [weatherLoading, setWeatherLoading] = useState(false);
   const [weatherError, setWeatherError] = useState("");
   const [cityTimeZone, setCityTimeZone] = useState("Europe/Zurich");
+  const [isNight, setIsNight] = useState(false);
   const [clockNow, setClockNow] = useState(() => Date.now());
   const [moodIndex, setMoodIndex] = useState(0);
   const [smartMomentsEnabled, setSmartMomentsEnabled] = useState(() => { try { return localStorage.getItem("meteoriff-smart-moments") === "on"; } catch { return false; } });
@@ -513,6 +519,8 @@ function App() {
 
         const current = data.current;
         if (data.location?.tz_id) setCityTimeZone(data.location.tz_id);
+        const currentIsNight = current.is_day === 0;
+        setIsNight(currentIsNight);
         const conditionText = current.condition?.text || "Unbekannt";
         const conditionLower = conditionText.toLowerCase();
         const sky = current.snow_cm > 0 || conditionLower.includes("snow") || conditionLower.includes("schnee") ? "snow"
@@ -536,7 +544,8 @@ function App() {
           wind: Math.round(current.wind_kph),
           humidity: current.humidity,
           sky,
-          weatherTrackId
+          weatherTrackId,
+          isDay: current.is_day !== 0
         }));
 
         const now = Math.floor(Date.now() / 1000);
@@ -552,8 +561,9 @@ function App() {
             v: Math.round(hour.temp_c),
             k: hour.snow_cm > 0 ? "snow"
               : hour.will_it_snow ? "snow"
-              : hour.will_it_rain || hour.precip_mm > 0 ? "rain"
-              : hour.cloud > 65 ? "cloud" : "sun"
+              : hour.will_it_rain || hour.precip_mm > 0 ? (hour.is_day === 0 ? "rain-night" : "rain")
+              : hour.cloud > 65 ? (hour.is_day === 0 ? "cloud-night" : "cloud")
+              : hour.is_day === 0 ? "moon" : "sun"
           }));
         setWeatherHourly(hours);
         setDecisionHours(allHours.filter(hour => hour.time_epoch >= now).slice(0, 12).map(hour => ({
@@ -810,19 +820,19 @@ function App() {
 
     {route === "home" && showSearch && <div className="search-popover"><Search size={18}/><input autoFocus value={query} onChange={e=>setQuery(e.target.value)} placeholder={tr.search}/><button onClick={()=>setShowSearch(false)}>{tr.close}</button>{query.trim().length >= 2 && <div className="search-results">{citySearchLoading && <p>{language === "EN" ? "Searching cities…" : "Städte werden gesucht…"}</p>}{citySearchError && <p>{citySearchError}</p>}{!citySearchLoading && !citySearchError && cityResults.map((c,i)=><button key={`${c.id || c.name}-${c.country}-${i}`} onClick={()=>chooseCity(c)}>{c.name}{c.region ? `, ${c.region}` : ""}, {c.country}</button>)}{!citySearchLoading && !citySearchError && cityResults.length===0 && <p>{language === "EN" ? "No cities found. Try another spelling." : "Keine Stadt gefunden. Versuche eine andere Schreibweise."}</p>}</div>}</div>}
 
-    {route === "home" && <section className={`hero hero-${city.sky}`}>
-      <WeatherScene sky={city.sky}/>
+    {route === "home" && <section className={`hero hero-${city.sky}${city.isDay === false ? " hero-night" : ""}`}>
+      <WeatherScene sky={city.sky} isNight={city.isDay === false}/>
       <div className="hero-content">
         {smartMoment && <div className={"smart-moment-toast smart-moment-" + smartMoment.kind} role="status"><button className="smart-moment-close" onClick={() => setSmartMoment(null)} aria-label={language === "EN" ? "Dismiss" : "Schliessen"}>×</button><span className="smart-moment-label"><Sparkles size={13}/> METEORIFF SMART MOMENT</span><strong>{smartMoment.title}</strong><p>{smartMoment.body}</p></div>}
         <div className="weather-copy">
           <button className="city-select" onClick={()=>setShowSearch(!showSearch)}><MapPin size={18}/>{city.name}, {cityCountry}<span>⌄</span></button>
           <div className="now-label">{tr.now} <span className="live-dot"/>{weatherLoading ? (language === "EN" ? " UPDATING" : " LÄDT") : ""}<span className="city-local-clock">{language === "EN" ? "LOCAL TIME" : "ORTSZEIT"} {cityLocalTime}</span></div>{weatherError && <div className="weather-error">{weatherError}</div>}
-          <div className="temperature"><span className="weather-symbol">{iconFor(city.sky)}</span><strong>{city.temp}°</strong><span className="degree">C</span></div>
+          <div className="temperature"><span className="weather-symbol">{iconFor(city.isDay === false ? (city.sky === "rain" ? "rain-night" : city.sky === "cloud" ? "cloud-night" : "moon") : city.sky)}</span><strong>{city.temp}°</strong><span className="degree">C</span></div>
           <div className="condition">{condition}</div>
           <div className="weather-meta"><span>{tr.feel} {city.feel}°C</span><i/> <span><Wind size={14}/> {city.wind} km/h</span><i/> <span><Droplets size={14}/> {city.humidity}%</span></div>
         </div>
         <div className="speech-card"><Sparkles size={17}/><p>{city.sky==="rain"?tr.rain:city.sky==="snow"?tr.snow:tr.sunny}</p></div>
-        <Mascot sky={city.sky}/>
+        <Mascot sky={city.sky} isNight={city.isDay === false}/>
         <div className="forecast-strip"><div className="strip-title">{tr.hourly}</div>{forecast.map((f,i)=><div className={i===0?"forecast-item current":"forecast-item"} key={f.t}><small>{f.t}</small>{iconFor(f.k)}<strong>{f.v}°</strong></div>)}</div>
         <div className="week-strip"><div className="strip-title">{tr.days}</div>{(weatherDays.length ? weatherDays : tr.weekDays.map((d,i)=>({label:d,max:city.temp+2-i,min:city.temp-5-i,sky:i===2?"rain":i===1?"cloudsun":"sun"}))).map((d,i)=><div className="week-item" key={d.label+i}><small>{d.label}</small>{iconFor(d.sky)}<strong>{d.max}°</strong><span>{d.min}°</span></div>)}</div>
       </div>
