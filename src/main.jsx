@@ -443,6 +443,8 @@ function App() {
     return () => window.removeEventListener("popstate", onPop);
   }, []);
   const moodMessages = language === "EN" ? ["Make today your kind of sunshine.","A little rain can make room for a brighter story.","Take a breath. Your moment is here."] : ["Mach heute zu deinem Sonnentag.","Nach Regen kommt wieder Licht.","Atme durch. Dieser Moment gehört dir."];
+  const en = language === "EN";
+  const onBack = () => navigate("home");
   const tr = copy[language];
   const cityCountry = tr.countries[city.country] || city.country;
   const condition = tr.conditions[city.condition] || city.condition;
