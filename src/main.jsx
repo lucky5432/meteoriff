@@ -97,11 +97,11 @@ function FullPage({ route, language, city, setCity, forecast, weatherDays, weath
   const [selectedTrackId, setSelectedTrackId] = useState(tracks[city.sky]?.id || "sunrise");
   const [chosenMood, setChosenMood] = useState("bright");
   const moodProfiles = {
-    bright:{emoji:"☀️",de:"GOLDEN STATE",nameDe:"Sonnenkind",nameEn:"Sun chaser",color:"gold",lineDe:"Du bringst heute dein eigenes Licht mit.",lineEn:"You bring your own light today.",track:"Sunrise Above the Clouds"},
-    calm:{emoji:"🌊",de:"OCEAN MIND",nameDe:"Ruhiger Ozean",nameEn:"Ocean soul",color:"blue",lineDe:"Deine Stärke liegt heute in deiner Ruhe.",lineEn:"Your strength today is in your calm.",track:"Above the Sky"},
-    blue:{emoji:"🌧️",de:"SOFT RAIN",nameDe:"Leise Gedanken",nameEn:"Quiet thinker",color:"rain",lineDe:"Auch ein stiller Tag kann dich weiterbringen.",lineEn:"Even a quiet day can move you forward.",track:"Rainfall Memories"},
-    bold:{emoji:"⚡",de:"ELECTRIC SOUL",nameDe:"Pure Energie",nameEn:"Electric spirit",color:"storm",lineDe:"Du hast heute Energie, Dinge in Bewegung zu bringen.",lineEn:"You have the energy to set things in motion.",track:"Thunderbolt"},
-    dreamy:{emoji:"🌙",de:"MIDNIGHT GLOW",nameDe:"Nachtträumer",nameEn:"Night dreamer",color:"night",lineDe:"Gönn dir Raum für Ruhe und neue Gedanken.",lineEn:"Make room for rest and new thoughts.",track:"After Dark"}
+    bright:{emoji:"☀️",de:"GOLDEN STATE",en:"GOLDEN STATE",nameDe:"Sonnenkind",nameEn:"Sun chaser",color:"gold",lineDe:"Du bringst heute dein eigenes Licht mit.",lineEn:"You bring your own light today.",track:"Sunrise Above the Clouds"},
+    calm:{emoji:"🌊",de:"OCEAN MIND",en:"OCEAN MIND",nameDe:"Ruhiger Ozean",nameEn:"Ocean soul",color:"blue",lineDe:"Deine Stärke liegt heute in deiner Ruhe.",lineEn:"Your strength today is in your calm.",track:"Above the Sky"},
+    blue:{emoji:"🌧️",de:"SOFT RAIN",en:"SOFT RAIN",nameDe:"Leise Gedanken",nameEn:"Quiet thinker",color:"rain",lineDe:"Auch ein stiller Tag kann dich weiterbringen.",lineEn:"Even a quiet day can move you forward.",track:"Rainfall Memories"},
+    bold:{emoji:"⚡",de:"ELECTRIC SOUL",en:"ELECTRIC SOUL",nameDe:"Pure Energie",nameEn:"Electric spirit",color:"storm",lineDe:"Du hast heute Energie, Dinge in Bewegung zu bringen.",lineEn:"You have the energy to set things in motion.",track:"Thunderbolt"},
+    dreamy:{emoji:"🌙",de:"MIDNIGHT GLOW",en:"MIDNIGHT GLOW",nameDe:"Nachtträumer",nameEn:"Night dreamer",color:"night",lineDe:"Gönn dir Raum für Ruhe und neue Gedanken.",lineEn:"Make room for rest and new thoughts.",track:"After Dark"}
   };
   const activeMood = moodProfiles[chosenMood];
   const shareMood = async () => {
