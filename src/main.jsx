@@ -93,7 +93,8 @@ const featuredCities = [
   {name:"Rio de Janeiro",country:"Brazil"},{name:"Toronto",country:"Canada"}
 ];
 
-function FullPage({ route, language, city, setCity, forecast, weatherDays, weatherLoading, weatherError, moodMessages, moodIndex, setMoodIndex, onBack, onSelectCity }) {\n  const [selectedTrackId, setSelectedTrackId] = useState(tracks[city.sky]?.id || "sunrise");
+function FullPage({ route, language, city, setCity, forecast, weatherDays, weatherLoading, weatherError, moodMessages, moodIndex, setMoodIndex, onBack, onSelectCity }) {
+  const [selectedTrackId, setSelectedTrackId] = useState(tracks[city.sky]?.id || "sunrise");
   const [cityQuery, setCityQuery] = useState("");
   const [cityResults, setCityResults] = useState([]);
   const [citySearching, setCitySearching] = useState(false);
