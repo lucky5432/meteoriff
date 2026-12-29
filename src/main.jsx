@@ -269,6 +269,8 @@ function App() {
   const [weatherDays, setWeatherDays] = useState([]);
   const [weatherLoading, setWeatherLoading] = useState(false);
   const [weatherError, setWeatherError] = useState("");
+  const [cityTimeZone, setCityTimeZone] = useState("Europe/Zurich");
+  const [clockNow, setClockNow] = useState(() => Date.now());
   const [moodIndex, setMoodIndex] = useState(0);
 
   useEffect(() => {
@@ -283,6 +285,7 @@ function App() {
         if (cancelled) return;
 
         const current = data.current;
+        if (data.location?.tz_id) setCityTimeZone(data.location.tz_id);
         const conditionText = current.condition?.text || "Unbekannt";
         const conditionLower = conditionText.toLowerCase();
         const sky = current.snow_cm > 0 || conditionLower.includes("snow") || conditionLower.includes("schnee") ? "snow"
@@ -366,6 +369,13 @@ function App() {
     return () => { cancelled = true; clearTimeout(timer); };
   }, [query, language]);
 
+  useEffect(() => {
+    const timer = setInterval(() => setClockNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const cityLocalTime = new Intl.DateTimeFormat(language === "DE" ? "de-CH" : "en-GB", {
+    timeZone: cityTimeZone, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+  }).format(clockNow);
   const track = musicLibrary.find(item => item.id === (city.weatherTrackId || tracks[city.sky]?.id)) || tracks[city.sky];
   useEffect(() => {
     const audio = homeAudioRef.current;
@@ -450,7 +460,7 @@ function App() {
       <div className="hero-content">
         <div className="weather-copy">
           <button className="city-select" onClick={()=>setShowSearch(!showSearch)}><MapPin size={18}/>{city.name}, {cityCountry}<span>⌄</span></button>
-          <div className="now-label">{tr.now} <span className="live-dot"/>{weatherLoading ? (language === "EN" ? " UPDATING" : " LÄDT") : ""}</div>{weatherError && <div className="weather-error">{weatherError}</div>}
+          <div className="now-label">{tr.now} <span className="live-dot"/>{weatherLoading ? (language === "EN" ? " UPDATING" : " LÄDT") : ""}<span className="city-local-clock">{language === "EN" ? "LOCAL TIME" : "ORTSZEIT"} {cityLocalTime}</span></div>{weatherError && <div className="weather-error">{weatherError}</div>}
           <div className="temperature"><span className="weather-symbol">{iconFor(city.sky)}</span><strong>{city.temp}°</strong><span className="degree">C</span></div>
           <div className="condition">{condition}</div>
           <div className="weather-meta"><span>{tr.feel} {city.feel}°</span><i/> <span><Wind size={14}/> {city.wind} km/h</span><i/> <span><Droplets size={14}/> {city.humidity}%</span></div>
