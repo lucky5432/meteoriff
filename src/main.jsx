@@ -96,6 +96,34 @@ const featuredCities = [
 function FullPage({ route, language, city, setCity, forecast, weatherDays, weatherLoading, weatherError, moodMessages, moodIndex, setMoodIndex, onBack, onSelectCity }) {
   const [selectedTrackId, setSelectedTrackId] = useState(tracks[city.sky]?.id || "sunrise");
   const [chosenMood, setChosenMood] = useState("bright");
+  const moodAudioRef = React.useRef(null);
+  const [moodPlaying, setMoodPlaying] = useState(false);
+  const moodTrackIds = {bright:"sunrise",calm:"above",blue:"rainfall",bold:"thunderbolt",dreamy:"afterdark"};
+  const moodTexts = {
+    bright:{de:"Heute darfst du das Leichte geniessen. Nimm die gute Energie mit und mach etwas daraus.",en:"Enjoy the lighter moments today. Carry that good energy into something wonderful."},
+    calm:{de:"Du musst nicht alles auf einmal schaffen. Atme tief durch und gib dir den Raum, den du brauchst.",en:"You do not have to do everything at once. Breathe and give yourself the space you need."},
+    blue:{de:"Manchmal ist es gut, kurz innezuhalten. Deine Gedanken dürfen da sein, ohne dass du sofort Antworten finden musst.",en:"Sometimes it helps to pause. Let your thoughts be there without needing every answer."},
+    bold:{de:"Da ist Kraft in dir. Nutze deinen Schwung für etwas, das dir wirklich Freude macht.",en:"There is power in you. Use that momentum for something that truly excites you."},
+    dreamy:{de:"Heute darf alles ein wenig langsamer sein. Mach es dir gemütlich und lass deine Gedanken treiben.",en:"Today can move a little slower. Get comfortable and let your thoughts wander."}
+  };
+  const playMoodTrack = async (moodId) => {
+    setChosenMood(moodId);
+    const track = musicLibrary.find(item => item.id === moodTrackIds[moodId]);
+    const audio = moodAudioRef.current;
+    if (!track || !audio) return;
+    setSelectedTrackId(track.id);
+    audio.pause();
+    audio.src = track.file;
+    audio.load();
+    try { await audio.play(); setMoodPlaying(true); }
+    catch (error) { setMoodPlaying(false); }
+  };
+  const toggleMoodTrack = async () => {
+    const audio = moodAudioRef.current;
+    if (!audio) return;
+    try { if (audio.paused) { await audio.play(); setMoodPlaying(true); } else { audio.pause(); setMoodPlaying(false); } }
+    catch (error) { setMoodPlaying(false); }
+  };
   const moodProfiles = {
     bright:{emoji:"☀️",de:"GOLDEN STATE",en:"GOLDEN STATE",nameDe:"Sonnenkind",nameEn:"Sun chaser",color:"gold",lineDe:"Du bringst heute dein eigenes Licht mit.",lineEn:"You bring your own light today.",track:"Sunrise Above the Clouds"},
     calm:{emoji:"🌊",de:"OCEAN MIND",en:"OCEAN MIND",nameDe:"Ruhiger Ozean",nameEn:"Ocean soul",color:"blue",lineDe:"Deine Stärke liegt heute in deiner Ruhe.",lineEn:"Your strength today is in your calm.",track:"Above the Sky"},
@@ -173,17 +201,19 @@ function FullPage({ route, language, city, setCity, forecast, weatherDays, weath
       <h2>{en?"How are you feeling right now?":"Wie fühlst du dich gerade?"}</h2>
       <p>{en?"Pick the feeling closest to you. METEORIFF will shape a little moment around it.":"Wähle das Gefühl, das gerade am besten passt. METEORIFF gestaltet daraus deinen kleinen Moment."}</p>
       <div className="mood-choices">
-        {[{id:"bright",emoji:"☀️",de:"Leicht & glücklich",en:"Bright & happy",subde:"Lass die gute Energie weiterziehen.",suben:"Let the good energy carry you.",thoughtde:"Heute darf sich Leichtigkeit gross anfühlen.",thoughten:"Let lightness take up space today.",track:"Sunrise Above the Clouds"},{id:"calm",emoji:"🌊",de:"Ruhig & gelassen",en:"Calm & peaceful",subde:"Atme durch und komm bei dir an.",suben:"Breathe out and settle in.",thoughtde:"Du musst nicht alles heute lösen. Ein ruhiger Moment reicht.",thoughten:"You don't have to solve it all today. One calm moment is enough.",track:"Above the Sky"},{id:"blue",emoji:"🌧️",de:"Nachdenklich",en:"A little reflective",subde:"Auch leise Tage haben ihren Wert.",suben:"Quiet days have their own kind of beauty.",thoughtde:"Du darfst langsam sein. Auch das ist ein Weg nach vorn.",thoughten:"You are allowed to move slowly. That is still moving forward.",track:"Rainfall Memories"},{id:"bold",emoji:"⚡",de:"Voller Energie",en:"Full of energy",subde:"Nutze den Schwung für etwas Schönes.",suben:"Use that spark for something good.",thoughtde:"Deine Energie ist heute der Anfang von etwas Gutem.",thoughten:"Your energy can be the beginning of something good.",track:"Thunderbolt"},{id:"dreamy",emoji:"🌙",de:"Müde & verträumt",en:"Sleepy & dreamy",subde:"Mach es dir leicht und gemütlich.",suben:"Keep it soft and easy.",thoughtde:"Nicht jeder Tag muss laut sein, um besonders zu sein.",thoughten:"Not every day has to be loud to be special.",track:"After Dark"}].map(m=><button className={"mood-choice "+(chosenMood===m.id?"selected":"")} onClick={()=>setChosenMood(m.id)} key={m.id}><span className="mood-choice-emoji">{m.emoji}</span><strong>{en?m.en:m.de}</strong><small>{en?m.suben:m.subde}</small></button>)}
+        {[{id:"bright",emoji:"☀️",de:"Leicht & glücklich",en:"Bright & happy",subde:"Lass die gute Energie weiterziehen.",suben:"Let the good energy carry you.",thoughtde:"Heute darf sich Leichtigkeit gross anfühlen.",thoughten:"Let lightness take up space today.",track:"Sunrise Above the Clouds"},{id:"calm",emoji:"🌊",de:"Ruhig & gelassen",en:"Calm & peaceful",subde:"Atme durch und komm bei dir an.",suben:"Breathe out and settle in.",thoughtde:"Du musst nicht alles heute lösen. Ein ruhiger Moment reicht.",thoughten:"You don't have to solve it all today. One calm moment is enough.",track:"Above the Sky"},{id:"blue",emoji:"🌧️",de:"Nachdenklich",en:"A little reflective",subde:"Auch leise Tage haben ihren Wert.",suben:"Quiet days have their own kind of beauty.",thoughtde:"Du darfst langsam sein. Auch das ist ein Weg nach vorn.",thoughten:"You are allowed to move slowly. That is still moving forward.",track:"Rainfall Memories"},{id:"bold",emoji:"⚡",de:"Voller Energie",en:"Full of energy",subde:"Nutze den Schwung für etwas Schönes.",suben:"Use that spark for something good.",thoughtde:"Deine Energie ist heute der Anfang von etwas Gutem.",thoughten:"Your energy can be the beginning of something good.",track:"Thunderbolt"},{id:"dreamy",emoji:"🌙",de:"Müde & verträumt",en:"Sleepy & dreamy",subde:"Mach es dir leicht und gemütlich.",suben:"Keep it soft and easy.",thoughtde:"Nicht jeder Tag muss laut sein, um besonders zu sein.",thoughten:"Not every day has to be loud to be special.",track:"After Dark"}].map(m=><button className={"mood-choice "+(chosenMood===m.id?"selected":"")} onClick={()=>playMoodTrack(m.id)} key={m.id}><span className="mood-choice-emoji">{m.emoji}</span><strong>{en?m.en:m.de}</strong><small>{en?m.suben:m.subde}</small></button>)}
       </div>
       <div className="mood-result">
-        <div><span className="eyebrow">{en?"YOUR METEORIFF MOMENT":"DEIN METEORIFF-MOMENT"}</span><p>{({bright:en?"Let lightness take up space today.":"Heute darf sich Leichtigkeit gross anfühlen.",calm:en?"You don't have to solve it all today. One calm moment is enough.":"Du musst nicht alles heute lösen. Ein ruhiger Moment reicht.",blue:en?"You are allowed to move slowly. That is still moving forward.":"Du darfst langsam sein. Auch das ist ein Weg nach vorn.",bold:en?"Your energy can be the beginning of something good.":"Deine Energie ist heute der Anfang von etwas Gutem.",dreamy:en?"Not every day has to be loud to be special.":"Nicht jeder Tag muss laut sein, um besonders zu sein."})[chosenMood]}</p></div>
+        <div><span className="eyebrow">{en?"YOUR METEORIFF MOMENT":"DEIN METEORIFF-MOMENT"}</span><p>{moodTexts[chosenMood][en?"en":"de"]}</p></div>
         <div className="mood-result-track"><Music2/><span>{en?"SOUNDTRACK MATCH":"PASSENDER SOUNDTRACK"}</span><strong>{({bright:"Sunrise Above the Clouds",calm:"Above the Sky",blue:"Rainfall Memories",bold:"Thunderbolt",dreamy:"After Dark"})[chosenMood]}</strong></div>
       </div>
       <div className="mood-dna-card">
         <div className="mood-dna-top"><span>{en?"YOUR MOOD DNA":"DEINE MOOD DNA"}</span><span>METEORIFF ✦</span></div>
         <div className="mood-dna-main"><span className="mood-dna-emoji">{activeMood.emoji}</span><div><small>{en?"TODAY'S MOOD SIGNATURE":"DEINE STIMMUNGS-SIGNATUR"}</small><h3>{en?activeMood.nameEn:activeMood.nameDe}</h3><strong>{activeMood[en?"en":"de"]}</strong></div></div>
         <p>{en?activeMood.lineEn:activeMood.lineDe}</p>
-        <div className="mood-dna-footer"><span><Music2/> {activeMood.track}</span><button type="button" onClick={shareMood}>{en?"Share my Mood":"Mood teilen"} <span>↗</span></button></div>
+        <div className="mood-dna-cover"><img src={musicLibrary.find(item=>item.id===moodTrackIds[chosenMood])?.cover} alt={musicLibrary.find(item=>item.id===moodTrackIds[chosenMood])?.title}/></div>
+        <div className="mood-dna-footer"><span><Music2/> {musicLibrary.find(item=>item.id===moodTrackIds[chosenMood])?.title}</span><button type="button" onClick={toggleMoodTrack}>{moodPlaying?(en?"Pause":"Pausieren"):(en?"Play soundtrack":"Musik abspielen")} {moodPlaying?"Ⅱ":"▶"}</button><button type="button" onClick={shareMood}>{en?"Share my Mood":"Mood teilen"} <span>↗</span></button></div>
+        <audio ref={moodAudioRef} preload="none" onEnded={()=>setMoodPlaying(false)} onPause={()=>setMoodPlaying(false)} onPlay={()=>setMoodPlaying(true)} />
       </div>
     </div>
     <div className="daily-mood-card"><Sparkles/><span className="eyebrow">{en?"A THOUGHT FOR TODAY":"EIN GEDANKE FÜR HEUTE"}</span><blockquote>“{moodMessages[moodIndex]}”</blockquote><button onClick={()=>setMoodIndex((moodIndex+1)%moodMessages.length)}>{en?"Surprise me with another":"Neuer Gedanke"} <span>↗</span></button></div>
