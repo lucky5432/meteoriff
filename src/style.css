@@ -175,3 +175,9 @@
 @keyframes moodAtmosphere{0%{transform:translate3d(-2%,0,0) scale(.96)}100%{transform:translate3d(3%,2%,0) scale(1.05)}}
 @media(prefers-reduced-motion:reduce){.mood-orbit:after{animation:none}.mood-choice{transition:none}}
 @media(max-width:700px){.mood-dna-card{padding:17px 15px}.mood-dna-main h3{font-size:21px}.mood-dna-footer{align-items:flex-start}.mood-dna-footer button{width:100%}}
+
+.mood-dna-cover{width:100%;max-width:220px;margin:16px 0 12px;border-radius:14px;overflow:hidden;border:1px solid rgba(140,211,255,.3);box-shadow:0 10px 28px rgba(0,0,0,.24);aspect-ratio:16/9}
+.mood-dna-cover img{display:block;width:100%;height:100%;object-fit:cover}
+.mood-dna-footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mood-dna-footer button{cursor:pointer}
+.mood-dna-footer button:first-of-type{background:linear-gradient(110deg,rgba(67,151,199,.45),rgba(40,91,147,.42))}
