@@ -17,6 +17,32 @@ const tracks = {
   snow: { title: "Winter Dreams", subtitle: "A QUIET ESCAPE", time: "3:51" }
 };
 
+
+const copy = {
+  DE: {
+    nav:["Home","Wetter","Musik","Städte","Mood"], now:"DAS WETTER JETZT",
+    feel:"Gefühlt", search:"Stadt suchen …", close:"Schliessen", noCity:"Keine Demo-Stadt gefunden.",
+    conditions:{"Sonnig":"Sonnig","Leichter Regen":"Leichter Regen","Wolkig":"Wolkig","Schneeschauer":"Schneeschauer"},
+    countries:{"Schweiz":"Schweiz","United Kingdom":"Vereinigtes Königreich","Japan":"Japan","Island":"Island"},
+    rain:"Auch Regentage haben ihren eigenen Soundtrack.", snow:"Draussen kalt. Drinnen voller Magie.",
+    sunny:"Sonne im Gesicht. Lieblingssong im Ohr. Dein Moment.",
+    hourly:"STUNDEN-ÜBERSICHT", days:"DIE NÄCHSTEN TAGE",
+    actions:["Wetter-Soundtracks","Wetterkarte teilen","Tages-Mood & Sprüche","7-Tage-Prognose","Städte weltweit"],
+    tagline:"Ein kleines bisschen Magie bei jedem Wetter."
+  },
+  EN: {
+    nav:["Home","Weather","Music","Cities","Mood"], now:"WEATHER RIGHT NOW",
+    feel:"Feels like", search:"Search for a city …", close:"Close", noCity:"No demo city found.",
+    conditions:{"Sonnig":"Sunny","Leichter Regen":"Light rain","Wolkig":"Cloudy","Schneeschauer":"Snow showers"},
+    countries:{"Schweiz":"Switzerland","United Kingdom":"United Kingdom","Japan":"Japan","Island":"Iceland"},
+    rain:"Even rainy days have their own soundtrack.", snow:"Cold outside. A little magic inside.",
+    sunny:"Sun on your face. Your favourite song in your ears. Your moment.",
+    hourly:"HOURLY FORECAST", days:"THE NEXT FEW DAYS",
+    actions:["Weather soundtracks","Share weather card","Daily mood & quotes","7-day forecast","Cities worldwide"],
+    tagline:"A little bit of magic in every kind of weather."
+  }
+};
+
 function WeatherScene({ sky }) {
   return <div className={`scene scene-${sky}`} aria-label="Animierte Wetterlandschaft">
     <div className="scene-glow" />
@@ -55,6 +81,9 @@ function App() {
   const [language, setLanguage] = useState("DE");
   const [showSearch, setShowSearch] = useState(false);
   const track = tracks[city.sky];
+  const tr = copy[language];
+  const cityCountry = tr.countries[city.country] || city.country;
+  const condition = tr.conditions[city.condition] || city.condition;
   const forecast = useMemo(() => city.sky === "rain"
     ? [{t:"Jetzt",v:9,k:"rain"},{t:"15 Uhr",v:9,k:"rain"},{t:"18 Uhr",v:8,k:"cloud"},{t:"21 Uhr",v:7,k:"moon"},{t:"00 Uhr",v:6,k:"moon"}]
     : city.sky === "snow"
@@ -67,23 +96,23 @@ function App() {
   return <main className="app-shell">
     <header className="topbar">
       <a className="brand" href="#" onClick={() => setActiveTab("Home")}><span className="brand-mark"><CloudSun size={30}/><Music2 size={17}/></span><span><strong>METEO<span>RIFF</span></strong><small>FEEL THE FORECAST. PLAY YOUR MOOD.</small></span></a>
-      <nav>{["Home","Wetter","Musik","Städte","Mood"].map((t,i)=><button key={t} className={activeTab===t?"nav-active":""} onClick={()=>setActiveTab(t)}>{[<Sun/>,<Cloud/>,<Music2/>,<MapPin/>,<Smile/>][i]}<span>{t}</span></button>)}</nav>
-      <div className="top-actions"><button className="language" onClick={()=>setLanguage(language==="DE"?"EN":"DE")}><Globe2 size={16}/>{language}⌄</button><button className="icon-button" onClick={()=>setShowSearch(!showSearch)} aria-label="Stadt suchen"><Search/></button></div>
+      <nav>{tr.nav.map((t,i)=><button key={t} className={activeTab===t?"nav-active":""} onClick={()=>setActiveTab(t)}>{[<Sun/>,<Cloud/>,<Music2/>,<MapPin/>,<Smile/>][i]}<span>{t}</span></button>)}</nav>
+      <div className="top-actions"><button className="language" onClick={()=>setLanguage(language==="DE"?"EN":"DE")} aria-label="Change language"><Globe2 size={16}/>{language}⌄</button><button className="icon-button" onClick={()=>setShowSearch(!showSearch)} aria-label="Stadt suchen"><Search/></button></div>
     </header>
 
-    {showSearch && <div className="search-popover"><Search size={18}/><input autoFocus value={query} onChange={e=>setQuery(e.target.value)} placeholder="Stadt suchen …"/><button onClick={()=>setShowSearch(false)}>Schliessen</button>{query && <div className="search-results">{filtered.map(c=><button key={c.name} onClick={()=>chooseCity(c)}>{c.name}, {c.country}</button>)}{filtered.length===0&&<p>Keine Demo-Stadt gefunden.</p>}</div>}</div>}
+    {showSearch && <div className="search-popover"><Search size={18}/><input autoFocus value={query} onChange={e=>setQuery(e.target.value)} placeholder={tr.search}/><button onClick={()=>setShowSearch(false)}>{tr.close}</button>{query && <div className="search-results">{filtered.map(c=><button key={c.name} onClick={()=>chooseCity(c)}>{c.name}, {tr.countries[c.country] || c.country}</button>)}{filtered.length===0&&<p>{tr.noCity}</p>}</div>}</div>}
 
     <section className={`hero hero-${city.sky}`}>
       <WeatherScene sky={city.sky}/>
       <div className="hero-content">
         <div className="weather-copy">
-          <button className="city-select" onClick={()=>setShowSearch(!showSearch)}><MapPin size={18}/>{city.name}, {city.country}<span>⌄</span></button>
-          <div className="now-label">DAS WETTER JETZT <span className="live-dot"/></div>
+          <button className="city-select" onClick={()=>setShowSearch(!showSearch)}><MapPin size={18}/>{city.name}, {cityCountry}<span>⌄</span></button>
+          <div className="now-label">{tr.now} <span className="live-dot"/></div>
           <div className="temperature"><span className="weather-symbol">{iconFor(city.sky)}</span><strong>{city.temp}°</strong><span className="degree">C</span></div>
-          <div className="condition">{city.condition}</div>
-          <div className="weather-meta"><span>Gefühlt {city.feel}°</span><i/> <span><Wind size={14}/> {city.wind} km/h</span><i/> <span><Droplets size={14}/> {city.humidity}%</span></div>
+          <div className="condition">{condition}</div>
+          <div className="weather-meta"><span>{tr.feel} {city.feel}°</span><i/> <span><Wind size={14}/> {city.wind} km/h</span><i/> <span><Droplets size={14}/> {city.humidity}%</span></div>
         </div>
-        <div className="speech-card"><Sparkles size={17}/><p>{city.sky==="rain"?"Auch Regentage haben ihren eigenen Soundtrack.":city.sky==="snow"?"Draussen kalt. Drinnen voller Magie.": "Sonne im Gesicht. Lieblingssong im Ohr. Dein Moment."}</p></div>
+        <div className="speech-card"><Sparkles size={17}/><p>{city.sky==="rain"?tr.rain:city.sky==="snow"?tr.snow:tr.sunny}</p></div>
         <Mascot sky={city.sky}/>
         <div className="music-card">
           <div className="album-art"><div className="album-sun"/><div className="album-horizon"/></div>
@@ -92,12 +121,12 @@ function App() {
           <div className="player-controls"><button aria-label="Zufall"><Shuffle/></button><button aria-label="Zurück"><SkipBack/></button><button className="play-button" onClick={()=>setPlaying(!playing)} aria-label={playing?"Pause":"Abspielen"}>{playing?<Pause fill="currentColor"/>:<Play fill="currentColor"/>}</button><button aria-label="Weiter"><SkipForward/></button><button aria-label="Wiederholen"><Volume2/></button></div>
           <span className="track-time">0:42 / {track.time}</span>
         </div>
-        <div className="forecast-strip"><div className="strip-title">STUNDEN-ÜBERSICHT</div>{forecast.map((f,i)=><div className={i===0?"forecast-item current":"forecast-item"} key={f.t}><small>{f.t}</small>{iconFor(f.k)}<strong>{f.v}°</strong></div>)}</div>
-        <div className="week-strip"><div className="strip-title">DIE NÄCHSTEN TAGE</div>{["Di","Mi","Do","Fr","Sa"].map((d,i)=><div className="week-item" key={d}><small>{d}</small>{iconFor(i===2?"rain":i===1?"cloudsun":"sun")}<strong>{city.temp+2-i}°</strong><span>{city.temp-5-i}°</span></div>)}</div>
+        <div className="forecast-strip"><div className="strip-title">{tr.hourly}</div>{forecast.map((f,i)=><div className={i===0?"forecast-item current":"forecast-item"} key={f.t}><small>{f.t}</small>{iconFor(f.k)}<strong>{f.v}°</strong></div>)}</div>
+        <div className="week-strip"><div className="strip-title">{tr.days}</div>{["Di","Mi","Do","Fr","Sa"].map((d,i)=><div className="week-item" key={d}><small>{d}</small>{iconFor(i===2?"rain":i===1?"cloudsun":"sun")}<strong>{city.temp+2-i}°</strong><span>{city.temp-5-i}°</span></div>)}</div>
       </div>
-      <div className="hero-bottom"><button onClick={()=>setActiveTab("Musik")}><Music2/><span>Wetter-Soundtracks</span></button><button onClick={()=>setActiveTab("Wetter")}><Share2/><span>Wetterkarte teilen</span></button><button onClick={()=>setActiveTab("Mood")}><Smile/><span>Tages-Mood & Sprüche</span></button><button onClick={()=>setActiveTab("Wetter")}><Sparkles/><span>7-Tage-Prognose</span></button><button onClick={()=>setShowSearch(true)}><Globe2/><span>Städte weltweit</span></button></div>
+      <div className="hero-bottom"><button onClick={()=>setActiveTab("Musik")}><Music2/><span>{tr.actions[0]}</span></button><button onClick={()=>setActiveTab("Wetter")}><Share2/><span>{tr.actions[1]}</span></button><button onClick={()=>setActiveTab("Mood")}><Smile/><span>{tr.actions[2]}</span></button><button onClick={()=>setActiveTab("Wetter")}><Sparkles/><span>{tr.actions[3]}</span></button><button onClick={()=>setShowSearch(true)}><Globe2/><span>{tr.actions[4]}</span></button></div>
     </section>
-    <footer><span>© 2026 METEORIFF</span><span>WEATHER HAS A SOUNDTRACK <Music2 size={13}/></span><span>Ein kleines bisschen Magie bei jedem Wetter.</span></footer>
+    <footer><span>© 2026 METEORIFF</span><span>WEATHER HAS A SOUNDTRACK <Music2 size={13}/></span><span>{tr.tagline}</span></footer>
   </main>;
 }
 
