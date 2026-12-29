@@ -149,7 +149,7 @@ function App() {
   const [liked, setLiked] = useState(false);
   const [activeTab, setActiveTab] = useState("Home");
   const [route, setRoute] = useState(() => {
-    const path = window.location.pathname.replace(/^\\/+|\\/+$/g, "");
+    const path = window.location.pathname.replace(/^\/+|\/+$/g, "");
     return ["weather","music","cities","mood"].includes(path) ? path : "home";
   });
   const navigate = (next) => {
@@ -231,7 +231,7 @@ function App() {
   const navKeys = ["home","weather","music","cities","mood"];
   useEffect(() => {
     const onPop = () => {
-      const path = window.location.pathname.replace(/^\\/+|\\/+$/g, "");
+      const path = window.location.pathname.replace(/^\/+|\/+$/g, "");
       const next = ["weather","music","cities","mood"].includes(path) ? path : "home";
       setRoute(next);
       setActiveTab(next === "home" ? "Home" : next[0].toUpperCase()+next.slice(1));
