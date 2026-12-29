@@ -236,3 +236,19 @@ footer{display:flex;justify-content:space-between;gap:15px;padding:19px 5%;color
 @media(max-width:1000px){.soundtrack-teaser{left:31%;width:55%;grid-template-columns:70px minmax(0,1fr) auto;padding:14px;gap:12px}.teaser-art{width:70px;height:70px}}
 @media(max-width:680px){.soundtrack-teaser{top:48%;left:3%;width:94%;min-height:112px;padding:12px;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;border-radius:19px}.teaser-art{display:block;flex:none;width:62px;height:62px;min-width:62px;min-height:62px;max-width:62px;max-height:62px;border-radius:13px}.teaser-art img{position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:cover}.teaser-eyebrow{font-size:7px;letter-spacing:1.2px}.teaser-copy>strong{font-size:15px}.teaser-track{font-size:10px}.teaser-cta{font-size:7px}.teaser-wave{gap:2px}.teaser-wave i{width:2px}}
 @media(prefers-reduced-motion:reduce){.teaser-wave i{animation:none}}
+
+
+/* Mobile home layout correction: one soundtrack entry and no card overlap */
+@media(max-width:680px){
+  .hero{min-height:1380px!important}
+  .hero-content{min-height:1300px!important;padding:28px 18px 24px!important}
+  .speech-card{top:250px!important}
+  .mascot{top:340px!important}
+  .forecast-strip{top:650px!important;left:3%!important;width:94%!important;height:105px!important}
+  .week-strip{top:780px!important;left:3%!important;width:94%!important;height:105px!important}
+  .hero-experiences{position:absolute!important;top:910px!important;bottom:auto!important;left:12px!important;right:12px!important;grid-template-columns:1fr 1fr!important;grid-template-rows:126px 112px 112px!important;gap:8px!important}
+  .experience-sound{grid-column:1/3!important;grid-row:auto!important}
+}
+@media(min-width:681px){
+  .soundtrack-teaser{display:none!important}
+}
