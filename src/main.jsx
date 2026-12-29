@@ -101,7 +101,7 @@ function App() {
   return <main className="app-shell">
     <header className="topbar">
       <a className="brand" href="#" onClick={() => setActiveTab("Home")}><span className="brand-mark"><CloudSun size={30}/><Music2 size={17}/></span><span><strong>METEO<span>RIFF</span></strong><small>FEEL THE FORECAST. PLAY YOUR MOOD.</small></span></a>
-      <nav>{tr.nav.map((t,i)=><button key={t} className={activeTab===t?"nav-active":""} onClick={()=>{setActiveTab(navKeys[i]);setPanel(navKeys[i]==="Home"?"":navKeys[i]);}}>{[<Sun/>,<Cloud/>,<Music2/>,<MapPin/>,<Smile/>][i]}<span>{t}</span></button>)}</nav>
+      <nav>{tr.nav.map((t,i)=><button key={t} className={activeTab===navKeys[i]?"nav-active":""} onClick={()=>{setActiveTab(navKeys[i]);setPanel(navKeys[i]==="Home"?"":navKeys[i]);}}>{[<Sun/>,<Cloud/>,<Music2/>,<MapPin/>,<Smile/>][i]}<span>{t}</span></button>)}</nav>
       <div className="top-actions"><button className="language" onClick={()=>setLanguage(language==="DE"?"EN":"DE")} aria-label="Change language"><Globe2 size={16}/>{language}⌄</button><button className="icon-button" onClick={()=>setShowSearch(!showSearch)} aria-label="Stadt suchen"><Search/></button></div>
     </header>
 
@@ -123,7 +123,7 @@ function App() {
           <div className="album-art"><div className="album-sun"/><div className="album-horizon"/></div>
           <div className="track-info"><strong>{track.title}</strong><small>{track.subtitle}</small><div className="progress"><span/></div></div>
           <button className="heart" onClick={()=>setLiked(!liked)} aria-label="Favorit"><Heart fill={liked?"currentColor":"none"} color={liked?"#ff82bc":"currentColor"}/></button>
-          <div className="player-controls"><button aria-label="Zufall"><Shuffle/></button><button aria-label="Zurück"><SkipBack/></button><button className="play-button" onClick={()=>setPlaying(!playing)} aria-label={playing?"Pause":"Abspielen"}>{playing?<Pause fill="currentColor"/>:<Play fill="currentColor"/>}</button><button aria-label="Weiter"><SkipForward/></button><button aria-label="Wiederholen"><Volume2/></button></div>
+          <div className="player-controls"><button aria-label="Zufällige Stadt" onClick={()=>chooseCity(cities[Math.floor(Math.random()*cities.length)])}><Shuffle/></button><button aria-label="Vorherige Stadt" onClick={()=>chooseCity(cities[(cities.indexOf(city)+cities.length-1)%cities.length])}><SkipBack/></button><button className="play-button" onClick={()=>{setPanel("Music");setNotice(language==="EN"?"Audio playback is not connected yet.":"Musikwiedergabe ist noch nicht eingebunden.");}} aria-label="Musik öffnen"><Play fill="currentColor"/></button><button aria-label="Nächste Stadt" onClick={()=>chooseCity(cities[(cities.indexOf(city)+1)%cities.length])}><SkipForward/></button><button aria-label="Lautstärke-Info" onClick={()=>{setPanel("Music");setNotice(language==="EN"?"Volume control will be available when audio is connected.":"Lautstärkeregelung kommt mit der Audio-Einbindung.");}}><Volume2/></button></div>
           <span className="track-time">0:42 / {track.time}</span>
         </div>
         <div className="forecast-strip"><div className="strip-title">{tr.hourly}</div>{forecast.map((f,i)=><div className={i===0?"forecast-item current":"forecast-item"} key={f.t}><small>{f.t}</small>{iconFor(f.k)}<strong>{f.v}°</strong></div>)}</div>
