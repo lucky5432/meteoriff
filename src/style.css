@@ -85,3 +85,16 @@
   .detail-panel{margin:16px 14px 28px;padding:20px}
   .detail-panel h2{font-size:22px}
 }
+
+
+.page-back{
+  display:inline-flex;align-items:center;gap:10px;margin:0 0 28px;
+  padding:12px 19px;border:1px solid rgba(128,223,255,.55);
+  border-radius:999px;background:rgba(19,54,91,.88);color:#f7faff;
+  font:700 14px 'DM Sans';box-shadow:0 8px 24px rgba(0,0,0,.18);
+  transition:background .2s,border-color .2s,transform .2s;
+}
+.page-back span{font-size:20px;line-height:1;color:#80dfff}
+.page-back:hover{background:#20517e;border-color:#b5edff;transform:translateX(-2px)}
+.page-back:focus-visible{outline:3px solid #ffd36c;outline-offset:3px}
+@media(max-width:700px){.page-back{margin-bottom:22px;padding:11px 17px}}
