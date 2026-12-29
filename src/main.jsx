@@ -103,27 +103,118 @@ function FullPage({ route, language, city, setCity, forecast, weatherDays, weath
   const moodDayType = moodDayNumber % 2 === 0 ? "fun" : "motivation";
   const moodDailyTexts = {
     bright: {
-      fun: { de: "Dein Lächeln hat heute Überstunden. Bitte wenigstens eine Kaffeepause einlegen. ☀️", en: "Your smile is working overtime today. Remember to take at least one coffee break. ☀️" },
-      motivation: { de: "Du musst nicht auf den perfekten Moment warten. Mach heute deinen eigenen daraus.", en: "You don't have to wait for the perfect moment. Make one for yourself today." }
+      fun: [
+        {de:"Dein Lächeln hat heute Überstunden. Bitte wenigstens eine Kaffeepause einlegen. ☀️",en:"Your smile is working overtime today. Remember to take a coffee break. ☀️"},
+        {de:"Heute strahlst du heller als mein Bildschirm bei 100 Prozent.",en:"You're shining brighter than a screen at 100 percent."},
+        {de:"Sonnenmodus an. Schlechte Laune bitte draussen warten lassen.",en:"Sunshine mode on. Bad vibes can wait outside."},
+        {de:"Dein Optimismus braucht heute wahrscheinlich eine Sonnenbrille. 😎",en:"Your optimism might need sunglasses today. 😎"},
+        {de:"Wenn gute Laune Strom erzeugen würde, wärst du heute ein Kraftwerk.",en:"If good vibes made electricity, you'd be a power station today."},
+        {de:"Dein innerer Sonnenschein hat den Wetterbericht offenbar ignoriert.",en:"Your inner sunshine clearly ignored the weather forecast."},
+        {de:"Heute ist dein Tag. Der Kalender hat es nur noch nicht verstanden.",en:"Today is your day. The calendar just hasn't caught up yet."},
+        {de:"Bitte lächeln: Du bist gerade die beste Wetterlage im Raum.",en:"Smile: you're currently the best weather in the room."}
+      ],
+      motivation: [
+        {de:"Du musst nicht auf den perfekten Moment warten. Mach heute deinen eigenen daraus.",en:"You don't have to wait for the perfect moment. Make one today."},
+        {de:"Ein kleiner Schritt heute ist mehr wert als ein grosser Plan für irgendwann.",en:"One small step today is worth more than a big plan for someday."},
+        {de:"Dein Tempo ist richtig, solange du nicht stehen bleibst.",en:"Your pace is right as long as you keep moving."},
+        {de:"Mach heute etwas, worauf dein zukünftiges Ich stolz sein wird.",en:"Do something today that your future self will be proud of."},
+        {de:"Du hast schon schwierigere Tage geschafft. Vertraue dir.",en:"You've made it through harder days. Trust yourself."},
+        {de:"Warte nicht auf Motivation. Fang an – sie kommt oft unterwegs.",en:"Don't wait for motivation. Start moving and it often follows."},
+        {de:"Deine Möglichkeiten sind grösser als deine Zweifel.",en:"Your possibilities are bigger than your doubts."},
+        {de:"Heute muss nicht perfekt werden. Es darf einfach besser werden.",en:"Today doesn't have to be perfect. It can simply be better."}
+      ]
     },
     calm: {
-      fun: { de: "Dein Ruhemodus ist aktiviert. Die Welt kann kurz in der Warteschleife bleiben. 🌊", en: "Your chill mode is on. The world can stay on hold for a little while. 🌊" },
-      motivation: { de: "Ruhig bleiben ist keine Pause vom Fortschritt. Auch kleine Schritte bringen dich weiter.", en: "Staying calm is not stepping away from progress. Small steps still move you forward." }
+      fun: [
+        {de:"Dein Ruhemodus ist aktiviert. Die Welt kann kurz in der Warteschleife bleiben. 🌊",en:"Your chill mode is on. The world can stay on hold for a while. 🌊"},
+        {de:"Du bist heute so entspannt, sogar deine To-do-Liste macht Yoga.",en:"You're so relaxed today, even your to-do list is doing yoga."},
+        {de:"Puls niedrig, Erwartungen gemütlich. Das ist ein guter Plan.",en:"Low pulse, comfortable expectations. That's a solid plan."},
+        {de:"Heute bitte keine unnötige Dramatik. Die Wolken machen schon genug.",en:"No unnecessary drama today, please. The clouds are doing enough."},
+        {de:"Dein innerer Ozean hat gerade Ebbe bei Stress.",en:"Your inner ocean is currently experiencing low stress tides."},
+        {de:"Langsam ist heute das neue Schnell. Und ziemlich elegant.",en:"Slow is the new fast today. And rather elegant."},
+        {de:"Du bist nicht spät dran. Du bist im Energiesparmodus.",en:"You're not running late. You're in energy-saving mode."},
+        {de:"Ein tiefer Atemzug: kostenlos und ohne Ladegerät.",en:"One deep breath: free and no charger required."}
+      ],
+      motivation: [
+        {de:"Ruhig bleiben ist keine Pause vom Fortschritt. Kleine Schritte bringen dich weiter.",en:"Staying calm isn't stepping away from progress. Small steps move you forward."},
+        {de:"Du darfst Dinge in deinem eigenen Rhythmus wachsen lassen.",en:"You can let things grow at your own rhythm."},
+        {de:"Nicht jede Antwort muss heute gefunden werden. Gib dir Raum.",en:"Not every answer needs to be found today. Give yourself room."},
+        {de:"Beständigkeit schlägt Hektik. Bleib bei dem, was dir wichtig ist.",en:"Consistency beats chaos. Stay with what matters to you."},
+        {de:"Deine Ruhe ist eine Stärke. Schütze sie und nutze sie.",en:"Your calm is a strength. Protect it and use it."},
+        {de:"Auch ein leiser Fortschritt ist Fortschritt.",en:"Quiet progress is still progress."},
+        {de:"Du kannst nicht alles kontrollieren, aber deinen nächsten Schritt.",en:"You can't control everything, but you can choose your next step."},
+        {de:"Gib dir dieselbe Geduld, die du anderen schenkst.",en:"Give yourself the same patience you offer others."}
+      ]
     },
     blue: {
-      fun: { de: "Heute darf dein Kopf Wolken zählen statt Probleme. Regenpause für die Gedanken! 🌧️", en: "Today your mind can count clouds instead of problems. Give those thoughts a rain break! 🌧️" },
-      motivation: { de: "Du musst heute nicht alles verstehen. Es reicht, wenn du einen kleinen Schritt weitergehst.", en: "You don't have to figure everything out today. One small step forward is enough." }
+      fun: [
+        {de:"Heute darf dein Kopf Wolken zählen statt Probleme. Regenpause für die Gedanken! 🌧️",en:"Count clouds instead of problems today. Give your thoughts a rain break! 🌧️"},
+        {de:"Dein Kopf hat heute Ruhetag. Bitte keine unnötigen Updates installieren.",en:"Your mind is taking a day off. No unnecessary updates, please."},
+        {de:"Selbst graue Wolken haben einen ziemlich guten Softbox-Look.",en:"Even grey clouds have a pretty good softbox look."},
+        {de:"Heute ist Kuscheldecken-Wetter – auch für deine Gedanken.",en:"Today is blanket weather, including for your thoughts."},
+        {de:"Deine Gedanken dürfen heute im Regen tanzen. Schirm optional.",en:"Your thoughts can dance in the rain today. Umbrella optional."},
+        {de:"Wenn dein Tag ein Film wäre: Heute läuft die gemütliche Szene.",en:"If your day were a movie, today would be the cosy scene."},
+        {de:"Nicht jeder Regentropfen ist ein Drama. Manche sind nur Deko.",en:"Not every raindrop is drama. Some are just decoration."},
+        {de:"Heute bitte sanft mit dir umgehen. Du bist kein kaputter Toaster.",en:"Be gentle with yourself today. You're not a broken toaster."}
+      ],
+      motivation: [
+        {de:"Du musst heute nicht alles verstehen. Ein kleiner Schritt reicht.",en:"You don't have to figure everything out today. One small step is enough."},
+        {de:"Auch nach langen Regentagen wird der Himmel wieder heller.",en:"Even after long rainy days, the sky gets brighter again."},
+        {de:"Es ist okay, langsam zu gehen. Wichtig ist, dass du weitergehst.",en:"It's okay to move slowly. What matters is that you keep going."},
+        {de:"Ein schwieriger Moment ist nicht deine ganze Geschichte.",en:"A difficult moment is not your whole story."},
+        {de:"Du musst nicht jeden Tag glänzen, um wertvoll zu sein.",en:"You don't have to shine every day to matter."},
+        {de:"Lass heute los, was du gerade nicht ändern kannst.",en:"Let go today of what you cannot change right now."},
+        {de:"Sei stolz darauf, dass du weitermachst – auch leise.",en:"Be proud that you keep going, even quietly."},
+        {de:"Nach jedem Kapitel kommt eine neue Seite. Schreib sie in deinem Tempo.",en:"A new page follows every chapter. Write it at your own pace."}
+      ]
     },
     bold: {
-      fun: { de: "Dein Energielevel ist verdächtig hoch. Bitte keine Möbel umstellen, nur weil dir danach ist. ⚡", en: "Your energy level is suspiciously high. Please don't rearrange the furniture just because you can. ⚡" },
-      motivation: { de: "Nimm deine Energie und setz sie für etwas ein, das dir wirklich wichtig ist. Fang einfach an.", en: "Put your energy into something that truly matters to you. Just get started." }
+      fun: [
+        {de:"Dein Energielevel ist verdächtig hoch. Bitte keine Möbel umstellen. ⚡",en:"Your energy is suspiciously high. Please don't rearrange the furniture. ⚡"},
+        {de:"Heute könntest du Berge versetzen. Fang vielleicht mit dem Wäschekorb an.",en:"You could move mountains today. Maybe start with the laundry basket."},
+        {de:"Dein innerer Motor läuft. Bitte Sicherheitsgurt anlegen.",en:"Your inner engine is running. Please fasten your seatbelt."},
+        {de:"Wenn Tatendrang ein Sport wäre, hättest du heute Gold.",en:"If drive were a sport, you'd win gold today."},
+        {de:"Achtung: Diese Person könnte spontan gute Ideen haben.",en:"Warning: this person may spontaneously have great ideas."},
+        {de:"Dein Akku ist voll. Die Steckdose kann Feierabend machen.",en:"Your battery is full. The charger can clock off."},
+        {de:"Heute ist selbst dein Kaffee nervös wegen deiner Energie.",en:"Even your coffee is nervous about your energy today."},
+        {de:"Mach Wellen – aber bitte nicht im Wohnzimmer.",en:"Make waves today – just not in the living room."}
+      ],
+      motivation: [
+        {de:"Setz deine Energie für etwas ein, das dir wirklich wichtig ist. Fang an.",en:"Put your energy into something that truly matters. Start now."},
+        {de:"Mut bedeutet nicht keine Angst zu haben. Es bedeutet trotzdem loszugehen.",en:"Courage isn't having no fear. It's moving forward anyway."},
+        {de:"Du bist nicht hier, um dich klein zu halten.",en:"You're not here to make yourself smaller."},
+        {de:"Triff heute eine Entscheidung, die dich deinem Ziel näherbringt.",en:"Make one decision today that brings you closer to your goal."},
+        {de:"Deine Ideen verdienen eine Chance. Gib ihnen eine.",en:"Your ideas deserve a chance. Give them one."},
+        {de:"Weniger zweifeln, mehr ausprobieren. Du lernst auf dem Weg.",en:"Doubt less, experiment more. You'll learn along the way."},
+        {de:"Fang unperfekt an. Stärke entsteht durch Bewegung.",en:"Start imperfectly. Strength grows through action."},
+        {de:"Du musst nicht lauter sein als alle anderen. Sei klar in deinem Ziel.",en:"You don't need to be louder than everyone. Be clear about your goal."}
+      ]
     },
     dreamy: {
-      fun: { de: "Dein Kopf ist schon im Wolkenkino. Popcorn nicht vergessen. 🌙", en: "Your mind is already at the cloud cinema. Don't forget the popcorn. 🌙" },
-      motivation: { de: "Auch langsame Tage zählen. Gib dir Zeit und bleib deinem eigenen Tempo treu.", en: "Slow days count too. Give yourself time and stay true to your own pace." }
+      fun: [
+        {de:"Dein Kopf ist schon im Wolkenkino. Popcorn nicht vergessen. 🌙",en:"Your mind is already at the cloud cinema. Don't forget popcorn. 🌙"},
+        {de:"Heute schwebst du gedanklich. Parkschein für Wolke sieben nicht vergessen.",en:"You're mentally floating today. Don't forget your parking ticket for cloud nine."},
+        {de:"Deine Fantasie hat heute Überstunden und verlangt Sternenstaub-Zuschlag.",en:"Your imagination is working overtime and wants a stardust bonus."},
+        {de:"Realität lädt noch? Kein Problem, träum ruhig weiter.",en:"Reality still loading? No problem, keep dreaming."},
+        {de:"Du hast heute den Blick eines Menschen, der gerade einen Kometen bestellt.",en:"You have the look of someone who just ordered a comet."},
+        {de:"Gedanklich schon am Meer. Körperlich leider noch beim Abwasch.",en:"Mentally by the sea. Physically, unfortunately, still doing the dishes."},
+        {de:"Dein Tag braucht vielleicht weniger Plan und mehr Sternenhimmel.",en:"Your day might need fewer plans and more starlight."},
+        {de:"Bitte Träume nicht im Flugmodus vergessen.",en:"Please don't leave your dreams in airplane mode."}
+      ],
+      motivation: [
+        {de:"Auch langsame Tage zählen. Gib dir Zeit und bleib deinem Tempo treu.",en:"Slow days count too. Give yourself time and stay true to your pace."},
+        {de:"Deine Vorstellungskraft ist der Anfang von etwas, das es noch nicht gibt.",en:"Your imagination is the beginning of something that doesn't exist yet."},
+        {de:"Grosse Dinge beginnen oft als leiser Gedanke.",en:"Great things often begin as a quiet thought."},
+        {de:"Bewahre dir deine Träume – und gib ihnen einen kleinen Platz im Alltag.",en:"Keep your dreams alive and give them a small place in everyday life."},
+        {de:"Du darfst deinen eigenen Weg wählen, auch wenn er anders aussieht.",en:"You are allowed to choose your own path, even if it looks different."},
+        {de:"Manchmal entsteht Klarheit, wenn du dir erlaubst, kurz still zu werden.",en:"Sometimes clarity arrives when you allow yourself a quiet moment."},
+        {de:"Lass dich von Möglichkeiten überraschen, nicht von Zweifeln bremsen.",en:"Let possibilities surprise you instead of letting doubts slow you down."},
+        {de:"Ein Traum wird greifbarer, wenn du heute einen Schritt auf ihn zugehst.",en:"A dream becomes more real when you take one step towards it today."}
+      ]
     }
   };
-  const dailyMoodText = moodDailyTexts[chosenMood][moodDayType];
+  const moodPool = moodDailyTexts[chosenMood][moodDayType];
+  const dailyMoodText = moodPool[Math.floor(moodDayNumber / 2) % moodPool.length];
   const playMoodTrack = async (moodId) => {
     setChosenMood(moodId);
     const track = musicLibrary.find(item => item.id === moodTrackIds[moodId]);
