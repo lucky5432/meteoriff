@@ -412,6 +412,14 @@ function App() {
     }
   }, [track?.file]);
 
+  useEffect(() => {
+    if (route !== "home") {
+      const audio = homeAudioRef.current;
+      if (audio && !audio.paused) audio.pause();
+      setHomePlaying(false);
+    }
+  }, [route]);
+
   const toggleHomePlayback = async () => {
     const audio = homeAudioRef.current;
     if (!audio) return;
