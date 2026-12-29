@@ -160,10 +160,6 @@ function FullPage({ route, language, city, setCity, forecast, weatherDays, weath
 function MusicLibrary({ language, city, selectedTrackId, onSelectTrack }) {
   const audioRef = React.useRef(null);
   const [playing, setPlaying] = useState(false);
-  const homeAudioRef = useRef(null);
-  const audioUnlockedRef = useRef(false);
-  const [homePlaying, setHomePlaying] = useState(false);
-  const [audioNeedsTap, setAudioNeedsTap] = useState(true);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(0.75);
@@ -242,6 +238,10 @@ function App() {
   const [city, setCity] = useState(cities[0]);
   const [query, setQuery] = useState("");
   const [playing, setPlaying] = useState(false);
+  const homeAudioRef = useRef(null);
+  const audioUnlockedRef = useRef(false);
+  const [homePlaying, setHomePlaying] = useState(false);
+  const [audioNeedsTap, setAudioNeedsTap] = useState(true);
   const [liked, setLiked] = useState(false);
   const [activeTab, setActiveTab] = useState("Home");
   const [returnRoute, setReturnRoute] = useState("home");
