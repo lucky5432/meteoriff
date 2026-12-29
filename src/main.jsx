@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Cloud, CloudRain, CloudSun, Globe2, Headphones, Heart, MapPin, Moon, Music2, Pause, Play, Search, Share2, Shuffle, SkipBack, SkipForward, Sun, Wind, Droplets, Smile, Sparkles, Volume2 } from "lucide-react";
 import "./style.css";
@@ -82,18 +82,80 @@ function App() {
   const [showSearch, setShowSearch] = useState(false);
   const [panel, setPanel] = useState("");
   const [notice, setNotice] = useState("");
+  const [weatherHourly, setWeatherHourly] = useState([]);
+  const [weatherDays, setWeatherDays] = useState([]);
+  const [weatherLoading, setWeatherLoading] = useState(false);
+  const [weatherError, setWeatherError] = useState("");
   const [moodIndex, setMoodIndex] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadWeather = async () => {
+      setWeatherLoading(true);
+      setWeatherError("");
+      try {
+        const response = await fetch(`/api/weather?city=${encodeURIComponent(city.name)}`);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Wetterdaten konnten nicht geladen werden.");
+        if (cancelled) return;
+
+        const current = data.current;
+        const conditionText = current.condition?.text || "Unbekannt";
+        const sky = current.snow_cm > 0 ? "snow"
+          : current.precip_mm > 0 ? "rain"
+          : current.cloud > 65 ? "cloud"
+          : "sunny";
+        setCity(previous => ({
+          ...previous,
+          country: data.location?.country || previous.country,
+          temp: Math.round(current.temp_c),
+          feel: Math.round(current.feelslike_c),
+          condition: conditionText,
+          wind: Math.round(current.wind_kph),
+          humidity: current.humidity,
+          sky
+        }));
+
+        const now = Math.floor(Date.now() / 1000);
+        const hours = (data.forecast?.forecastday?.[0]?.hour || [])
+          .filter(hour => hour.time_epoch >= now)
+          .filter((hour, index) => index === 0 || index % 3 === 0)
+          .slice(0, 5)
+          .map(hour => ({
+            t: new Date(hour.time_epoch * 1000).toLocaleTimeString(language === "DE" ? "de-CH" : "en-GB", { hour: "2-digit", minute: "2-digit" }),
+            v: Math.round(hour.temp_c),
+            k: hour.snow_cm > 0 ? "snow" : hour.precip_mm > 0 ? "rain" : hour.cloud > 65 ? "cloud" : "sun"
+          }));
+        setWeatherHourly(hours);
+
+        const days = (data.forecast?.forecastday || []).map(day => ({
+          label: new Date(day.date + "T12:00:00").toLocaleDateString(language === "DE" ? "de-CH" : "en-GB", { weekday: "short" }),
+          max: Math.round(day.day.maxtemp_c),
+          min: Math.round(day.day.mintemp_c),
+          sky: day.day.daily_snow_cm > 0 ? "snow" : day.day.daily_will_it_rain ? "rain" : day.day.avg_cloud > 65 ? "cloud" : "sun"
+        }));
+        setWeatherDays(days);
+      } catch (error) {
+        if (!cancelled) setWeatherError(error.message || "Wetterdaten sind momentan nicht verfügbar.");
+      } finally {
+        if (!cancelled) setWeatherLoading(false);
+      }
+    };
+    loadWeather();
+    return () => { cancelled = true; };
+  }, [city.name, language]);
   const track = tracks[city.sky];
   const navKeys = ["Home","Weather","Music","Cities","Mood"];
   const moodMessages = language === "EN" ? ["Make today your kind of sunshine.","A little rain can make room for a brighter story.","Take a breath. Your moment is here."] : ["Mach heute zu deinem Sonnentag.","Nach Regen kommt wieder Licht.","Atme durch. Dieser Moment gehört dir."];
   const tr = copy[language];
   const cityCountry = tr.countries[city.country] || city.country;
   const condition = tr.conditions[city.condition] || city.condition;
-  const forecast = useMemo(() => city.sky === "rain"
+  const demoForecast = useMemo(() => city.sky === "rain"
     ? [{t:copy[language].nowTime,v:9,k:"rain"},{t:"15 Uhr",v:9,k:"rain"},{t:"18 Uhr",v:8,k:"cloud"},{t:"21 Uhr",v:7,k:"moon"},{t:"00 Uhr",v:6,k:"moon"}]
     : city.sky === "snow"
     ? [{t:copy[language].nowTime,v:3,k:"snow"},{t:"15 Uhr",v:2,k:"snow"},{t:"18 Uhr",v:1,k:"cloud"},{t:"21 Uhr",v:0,k:"moon"},{t:"00 Uhr",v:-1,k:"moon"}]
-    : [{t:copy[language].nowTime,v:city.temp,k:"sun"},{t:"15 Uhr",v:city.temp+2,k:"sun"},{t:"18 Uhr",v:city.temp,k:"cloudsun"},{t:"21 Uhr",v:city.temp-3,k:"moon"},{t:"00 Uhr",v:city.temp-4,k:"moon"}], [city]);
+    : [{t:copy[language].nowTime,v:city.temp,k:"sun"},{t:"15 Uhr",v:city.temp+2,k:"sun"},{t:"18 Uhr",v:city.temp,k:"cloudsun"},{t:"21 Uhr",v:city.temp-3,k:"moon"},{t:"00 Uhr",v:city.temp-4,k:"moon"}], [city, language]);
+  const forecast = weatherHourly.length ? weatherHourly : demoForecast;
   const filtered = cities.filter(c => (c.name+" "+c.country).toLowerCase().includes(query.toLowerCase()));
   const chooseCity = c => { setCity(c); setQuery(""); setShowSearch(false); };
   const iconFor = k => k === "rain" ? <CloudRain/> : k === "cloud" ? <Cloud/> : k === "moon" ? <Moon/> : k === "snow" ? <Cloud/> : k === "cloudsun" ? <CloudSun/> : <Sun/>;
@@ -112,7 +174,7 @@ function App() {
       <div className="hero-content">
         <div className="weather-copy">
           <button className="city-select" onClick={()=>setShowSearch(!showSearch)}><MapPin size={18}/>{city.name}, {cityCountry}<span>⌄</span></button>
-          <div className="now-label">{tr.now} <span className="live-dot"/></div>
+          <div className="now-label">{tr.now} <span className="live-dot"/>{weatherLoading ? (language === "EN" ? " UPDATING" : " AKTUALISIERT") : ""}</div>{weatherError && <div className="weather-error">{weatherError}</div>}
           <div className="temperature"><span className="weather-symbol">{iconFor(city.sky)}</span><strong>{city.temp}°</strong><span className="degree">C</span></div>
           <div className="condition">{condition}</div>
           <div className="weather-meta"><span>{tr.feel} {city.feel}°</span><i/> <span><Wind size={14}/> {city.wind} km/h</span><i/> <span><Droplets size={14}/> {city.humidity}%</span></div>
@@ -127,7 +189,7 @@ function App() {
           <span className="track-time">0:42 / {track.time}</span>
         </div>
         <div className="forecast-strip"><div className="strip-title">{tr.hourly}</div>{forecast.map((f,i)=><div className={i===0?"forecast-item current":"forecast-item"} key={f.t}><small>{f.t}</small>{iconFor(f.k)}<strong>{f.v}°</strong></div>)}</div>
-        <div className="week-strip"><div className="strip-title">{tr.days}</div>{tr.weekDays.map((d,i)=><div className="week-item" key={d}><small>{d}</small>{iconFor(i===2?"rain":i===1?"cloudsun":"sun")}<strong>{city.temp+2-i}°</strong><span>{city.temp-5-i}°</span></div>)}</div>
+        <div className="week-strip"><div className="strip-title">{tr.days}</div>{(weatherDays.length ? weatherDays : tr.weekDays.map((d,i)=>({label:d,max:city.temp+2-i,min:city.temp-5-i,sky:i===2?"rain":i===1?"cloudsun":"sun"}))).map((d,i)=><div className="week-item" key={d.label+i}><small>{d.label}</small>{iconFor(d.sky)}<strong>{d.max}°</strong><span>{d.min}°</span></div>)}</div>
       </div>
       <div className="hero-bottom"><button onClick={()=>{setPanel("Music");setActiveTab("Music");}}><Music2/><span>{tr.actions[0]}</span></button><button onClick={async()=>{try{if(navigator.share){await navigator.share({title:"METEORIFF",text:city.name+" "+city.temp+"°C – "+condition,url:location.href});}else{await navigator.clipboard.writeText(location.href);setNotice(language==="EN"?"Link copied":"Link kopiert");}}catch(e){setNotice(language==="EN"?"Sharing unavailable":"Teilen nicht verfügbar");}}}><Share2/><span>{tr.actions[1]}</span></button><button onClick={()=>{setPanel("Mood");setActiveTab("Mood");}}><Smile/><span>{tr.actions[2]}</span></button><button onClick={()=>{setPanel("Weather");setActiveTab("Weather");}}><Sparkles/><span>{tr.actions[3]}</span></button><button onClick={()=>{setPanel("Cities");setActiveTab("Cities");}}><Globe2/><span>{tr.actions[4]}</span></button></div>
     </section>
