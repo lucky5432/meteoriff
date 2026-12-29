@@ -379,3 +379,13 @@ footer{display:flex;justify-content:space-between;gap:15px;padding:19px 5%;color
 .hilltop-banner-slot{display:flex;justify-content:center;align-items:center;width:100%;min-height:100px;overflow:hidden}
 .hilltop-banner-slot iframe,.hilltop-banner-slot img{max-width:100%!important}
 @media(max-width:600px){.ad-placement{width:calc(100% - 24px);margin:22px auto 14px;padding:12px 10px 14px;border-radius:12px}.hilltop-banner-slot{min-height:100px}}
+
+
+/* Visible SEO descriptions below the main METEORIFF experience */
+.seo-content{width:min(calc(100% - 36px),980px);margin:34px auto 30px;padding:0 2px;box-sizing:border-box;color:#dce8f7}
+.seo-content-inner{padding:clamp(20px,4vw,34px);border:1px solid rgba(139,173,211,.18);border-radius:22px;background:linear-gradient(145deg,rgba(10,27,52,.9),rgba(16,39,68,.76));box-shadow:0 16px 42px rgba(2,12,28,.14)}
+.seo-content h2{margin:0 0 22px;color:#f4f8ff;font-size:clamp(21px,3vw,27px);line-height:1.25;letter-spacing:-.3px}
+.seo-content-item{margin:0;padding:17px 0;border-top:1px solid rgba(164,194,226,.13)}
+.seo-content-item h3{margin:0 0 8px;color:#c9e5ff;font-size:16px;line-height:1.4;font-weight:700}
+.seo-content-item p{margin:0;color:#b9c9dc;font-size:14px;line-height:1.75}
+@media(max-width:600px){.seo-content{width:calc(100% - 24px);margin:24px auto}.seo-content-inner{padding:20px 17px;border-radius:17px}.seo-content-item{padding:14px 0}.seo-content-item p{font-size:13px;line-height:1.7}}
