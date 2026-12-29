@@ -61,3 +61,27 @@
 .daily-mood-card button{padding:12px 18px;border:1px solid rgba(123,211,255,.45);border-radius:30px;background:rgba(73,153,210,.15);font-weight:700}
 @media(max-width:900px){.city-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.mood-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.weather-detail-card{grid-template-columns:1fr}.detail-stats{max-width:600px}}
 @media(max-width:600px){.content-page{padding:45px 16px 65px}.page-heading{margin-bottom:30px}.page-heading h1{font-size:39px}.page-heading p{font-size:14px}.city-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.city-card{min-height:155px;padding:14px}.city-card strong{font-size:15px}.city-search-large{padding:13px 14px;margin-bottom:32px}.search-spinner{display:none}.weather-detail-card{padding:22px 18px}.detail-temp{font-size:64px}.detail-stats{grid-template-columns:1fr 1fr}.detail-stats>div:last-child{grid-column:1/-1}.forecast-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.forecast-card:last-child{grid-column:1/-1}.music-feature{grid-template-columns:1fr;padding:18px}.music-feature-art{height:170px}.mood-grid{grid-template-columns:1fr 1fr}.sound-card{padding:12px}.daily-mood-card{padding:32px 20px}}
+
+
+/* Accessible styling for legacy detail overlays and native mobile controls */
+.detail-panel{
+  position:relative;z-index:12;max-width:1120px;margin:24px auto 36px;padding:28px;
+  border:1px solid rgba(135,211,255,.55);border-radius:22px;
+  background:linear-gradient(145deg,rgba(17,43,77,.97),rgba(5,19,41,.98));
+  color:#f7f8ff;box-shadow:0 18px 55px rgba(0,0,0,.28);
+}
+.detail-panel h2{margin:10px 0 18px;color:#fff;font:700 26px 'Space Grotesk'}
+.detail-panel p{color:#d6e5f8;line-height:1.65}
+.detail-panel button{
+  appearance:none;-webkit-appearance:none;border:1px solid rgba(135,211,255,.55);
+  border-radius:12px;padding:11px 16px;background:#12365f;color:#fff;
+  font:600 14px 'DM Sans';box-shadow:none
+}
+.detail-panel button:hover{background:#1d4d7d;border-color:#a9e7ff}
+.detail-panel button:focus-visible,.hero-bottom button:focus-visible,.topbar button:focus-visible{
+  outline:3px solid #ffd36c;outline-offset:3px
+}
+@media(max-width:700px){
+  .detail-panel{margin:16px 14px 28px;padding:20px}
+  .detail-panel h2{font-size:22px}
+}
