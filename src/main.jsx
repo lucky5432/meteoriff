@@ -26,7 +26,7 @@ const copy = {
     countries:{"Schweiz":"Schweiz","United Kingdom":"Vereinigtes Königreich","Japan":"Japan","Island":"Island"},
     rain:"Auch Regentage haben ihren eigenen Soundtrack.", snow:"Draussen kalt. Drinnen voller Magie.",
     sunny:"Sonne im Gesicht. Lieblingssong im Ohr. Dein Moment.",
-    hourly:"STUNDEN-ÜBERSICHT", days:"DIE NÄCHSTEN TAGE",
+    hourly:"STUNDEN-ÜBERSICHT", days:"DIE NÄCHSTEN TAGE", nowTime:"Jetzt", weekDays:["Di","Mi","Do","Fr","Sa"],
     actions:["Wetter-Soundtracks","Wetterkarte teilen","Tages-Mood & Sprüche","7-Tage-Prognose","Städte weltweit"],
     tagline:"Ein kleines bisschen Magie bei jedem Wetter."
   },
@@ -37,7 +37,7 @@ const copy = {
     countries:{"Schweiz":"Switzerland","United Kingdom":"United Kingdom","Japan":"Japan","Island":"Iceland"},
     rain:"Even rainy days have their own soundtrack.", snow:"Cold outside. A little magic inside.",
     sunny:"Sun on your face. Your favourite song in your ears. Your moment.",
-    hourly:"HOURLY FORECAST", days:"THE NEXT FEW DAYS",
+    hourly:"HOURLY FORECAST", days:"THE NEXT FEW DAYS", nowTime:"Now", weekDays:["Tue","Wed","Thu","Fri","Sat"],
     actions:["Weather soundtracks","Share weather card","Daily mood & quotes","7-day forecast","Cities worldwide"],
     tagline:"A little bit of magic in every kind of weather."
   }
@@ -85,10 +85,10 @@ function App() {
   const cityCountry = tr.countries[city.country] || city.country;
   const condition = tr.conditions[city.condition] || city.condition;
   const forecast = useMemo(() => city.sky === "rain"
-    ? [{t:"Jetzt",v:9,k:"rain"},{t:"15 Uhr",v:9,k:"rain"},{t:"18 Uhr",v:8,k:"cloud"},{t:"21 Uhr",v:7,k:"moon"},{t:"00 Uhr",v:6,k:"moon"}]
+    ? [{t:copy[language].nowTime,v:9,k:"rain"},{t:"15 Uhr",v:9,k:"rain"},{t:"18 Uhr",v:8,k:"cloud"},{t:"21 Uhr",v:7,k:"moon"},{t:"00 Uhr",v:6,k:"moon"}]
     : city.sky === "snow"
-    ? [{t:"Jetzt",v:3,k:"snow"},{t:"15 Uhr",v:2,k:"snow"},{t:"18 Uhr",v:1,k:"cloud"},{t:"21 Uhr",v:0,k:"moon"},{t:"00 Uhr",v:-1,k:"moon"}]
-    : [{t:"Jetzt",v:city.temp,k:"sun"},{t:"15 Uhr",v:city.temp+2,k:"sun"},{t:"18 Uhr",v:city.temp,k:"cloudsun"},{t:"21 Uhr",v:city.temp-3,k:"moon"},{t:"00 Uhr",v:city.temp-4,k:"moon"}], [city]);
+    ? [{t:copy[language].nowTime,v:3,k:"snow"},{t:"15 Uhr",v:2,k:"snow"},{t:"18 Uhr",v:1,k:"cloud"},{t:"21 Uhr",v:0,k:"moon"},{t:"00 Uhr",v:-1,k:"moon"}]
+    : [{t:copy[language].nowTime,v:city.temp,k:"sun"},{t:"15 Uhr",v:city.temp+2,k:"sun"},{t:"18 Uhr",v:city.temp,k:"cloudsun"},{t:"21 Uhr",v:city.temp-3,k:"moon"},{t:"00 Uhr",v:city.temp-4,k:"moon"}], [city]);
   const filtered = cities.filter(c => (c.name+" "+c.country).toLowerCase().includes(query.toLowerCase()));
   const chooseCity = c => { setCity(c); setQuery(""); setShowSearch(false); };
   const iconFor = k => k === "rain" ? <CloudRain/> : k === "cloud" ? <Cloud/> : k === "moon" ? <Moon/> : k === "snow" ? <Cloud/> : k === "cloudsun" ? <CloudSun/> : <Sun/>;
@@ -122,7 +122,7 @@ function App() {
           <span className="track-time">0:42 / {track.time}</span>
         </div>
         <div className="forecast-strip"><div className="strip-title">{tr.hourly}</div>{forecast.map((f,i)=><div className={i===0?"forecast-item current":"forecast-item"} key={f.t}><small>{f.t}</small>{iconFor(f.k)}<strong>{f.v}°</strong></div>)}</div>
-        <div className="week-strip"><div className="strip-title">{tr.days}</div>{["Di","Mi","Do","Fr","Sa"].map((d,i)=><div className="week-item" key={d}><small>{d}</small>{iconFor(i===2?"rain":i===1?"cloudsun":"sun")}<strong>{city.temp+2-i}°</strong><span>{city.temp-5-i}°</span></div>)}</div>
+        <div className="week-strip"><div className="strip-title">{tr.days}</div>{tr.weekDays.map((d,i)=><div className="week-item" key={d}><small>{d}</small>{iconFor(i===2?"rain":i===1?"cloudsun":"sun")}<strong>{city.temp+2-i}°</strong><span>{city.temp-5-i}°</span></div>)}</div>
       </div>
       <div className="hero-bottom"><button onClick={()=>setActiveTab("Musik")}><Music2/><span>{tr.actions[0]}</span></button><button onClick={()=>setActiveTab("Wetter")}><Share2/><span>{tr.actions[1]}</span></button><button onClick={()=>setActiveTab("Mood")}><Smile/><span>{tr.actions[2]}</span></button><button onClick={()=>setActiveTab("Wetter")}><Sparkles/><span>{tr.actions[3]}</span></button><button onClick={()=>setShowSearch(true)}><Globe2/><span>{tr.actions[4]}</span></button></div>
     </section>
