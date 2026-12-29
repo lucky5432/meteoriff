@@ -11,21 +11,21 @@ const cities = [
 ];
 
 const tracks = {
-  sunny: { id: "sunrise", title: "Sunrise Above the Clouds", subtitle: "SUNRISE · MELODIC HOUSE", file: "/music/SUNRISE-ABOVE-THE-CLOUDS.mp3" },
-  rain: { id: "rainfall", title: "Rainfall Memories", subtitle: "RAIN · ATMOSPHERIC CHILL", file: "/music/RAINFALL-MEMORIES.mp3" },
-  cloud: { id: "above", title: "Above the Sky", subtitle: "CLOUDS · DREAMY PROGRESSIVE", file: "/music/ABOVE-THE-SKY.mp3" },
-  snow: { id: "frozen", title: "Frozen Kingdom", subtitle: "SNOW · CINEMATIC AMBIENT", file: "/music/FROZEN-KINGDOM.mp3" }
+  sunny: { id: "sunrise", title: "Sunrise Above the Clouds", subtitle: "SUNRISE · MELODIC HOUSE", file: "/music/SUNRISE%20ABOVE%20THE%20CLOUDS.mp3" },
+  rain: { id: "rainfall", title: "Rainfall Memories", subtitle: "RAIN · ATMOSPHERIC CHILL", file: "/music/RAINFALL%20MEMORIES.mp3" },
+  cloud: { id: "above", title: "Above the Sky", subtitle: "CLOUDS · DREAMY PROGRESSIVE", file: "/music/ABOVE%20THE%20SKY.mp3" },
+  snow: { id: "frozen", title: "Frozen Kingdom", subtitle: "SNOW · CINEMATIC AMBIENT", file: "/music/FROZEN%20KINGDOM.mp3" }
 };
 
 const musicLibrary = [
-  { id: "sunrise", title: "Sunrise Above the Clouds", mood: "Sunshine", file: "/music/SUNRISE-ABOVE-THE-CLOUDS.mp3" },
-  { id: "rainfall", title: "Rainfall Memories", mood: "Rain", file: "/music/RAINFALL-MEMORIES.mp3" },
+  { id: "sunrise", title: "Sunrise Above the Clouds", mood: "Sunshine", file: "/music/SUNRISE%20ABOVE%20THE%20CLOUDS.mp3" },
+  { id: "rainfall", title: "Rainfall Memories", mood: "Rain", file: "/music/RAINFALL%20MEMORIES.mp3" },
   { id: "thunderbolt", title: "Thunderbolt", mood: "Thunderstorm", file: "/music/THUNDERBOLT.mp3" },
-  { id: "frozen", title: "Frozen Kingdom", mood: "Snow & Ice", file: "/music/FROZEN-KINGDOM.mp3" },
-  { id: "above", title: "Above the Sky", mood: "Cloudy skies", file: "/music/ABOVE-THE-SKY.mp3" },
-  { id: "summer", title: "Summer Pulse", mood: "Summer & Heat", file: "/music/SUMMER-PULSE.mp3" },
-  { id: "afterdark", title: "After Dark", mood: "Night", file: "/music/AFTER-DARK.mp3" },
-  { id: "rainbow", title: "Rainbow Horizon", mood: "After the rain", file: "/music/RAINBOW-HORIZON.mp3" }
+  { id: "frozen", title: "Frozen Kingdom", mood: "Snow & Ice", file: "/music/FROZEN%20KINGDOM.mp3" },
+  { id: "above", title: "Above the Sky", mood: "Cloudy skies", file: "/music/ABOVE%20THE%20SKY.mp3" },
+  { id: "summer", title: "Summer Pulse", mood: "Summer & Heat", file: "/music/SUMMER%20PULSE.mp3" },
+  { id: "afterdark", title: "After Dark", mood: "Night", file: "/music/AFTER%20DARK.mp3" },
+  { id: "rainbow", title: "Rainbow Horizon", mood: "After the rain", file: "/music/RAINBOW%20HORIZON.mp3" }
 ];
 
 
