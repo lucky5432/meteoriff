@@ -489,7 +489,7 @@ function App() {
         <div className="speech-card"><Sparkles size={17}/><p>{city.sky==="rain"?tr.rain:city.sky==="snow"?tr.snow:tr.sunny}</p></div>
         <Mascot sky={city.sky}/>
         <div className="music-card">
-          <div className="album-art"><div className="album-sun"/><div className="album-horizon"/></div>
+          <div className="album-art"><img src={track.cover} alt={track.title+" cover"} loading="eager"/><div className="album-sun"/><div className="album-horizon"/></div>
           <div className="track-info"><strong>{track.title}</strong><small>{track.mood ? track.mood.toUpperCase() : track.subtitle}</small><div className="progress"><span/></div></div>
           <button className="heart" onClick={()=>setLiked(!liked)} aria-label="Favorit"><Heart fill={liked?"currentColor":"none"} color={liked?"#ff82bc":"currentColor"}/></button>
           <div className="player-controls"><button aria-label="Zufällige Stadt" onClick={()=>chooseCity(cities[Math.floor(Math.random()*cities.length)])}><Shuffle/></button><button aria-label="Vorherige Stadt" onClick={()=>chooseCity(cities[(cities.indexOf(city)+cities.length-1)%cities.length])}><SkipBack/></button><button className="play-button" onClick={toggleHomePlayback} aria-label={homePlaying ? (language==="EN"?"Pause soundtrack":"Soundtrack pausieren") : (language==="EN"?"Play soundtrack":"Soundtrack abspielen")}>{homePlaying ? <Pause fill="currentColor"/> : <Play fill="currentColor"/>}</button><button aria-label="Nächste Stadt" onClick={()=>chooseCity(cities[(cities.indexOf(city)+1)%cities.length])}><SkipForward/></button><button aria-label="Lautstärke-Info" onClick={()=>navigate("music")}><Volume2/></button></div>
