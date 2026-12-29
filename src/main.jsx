@@ -723,6 +723,14 @@ function App() {
     let description = document.querySelector('meta[name="description"]');
     if (!description) { description = document.createElement("meta"); description.name = "description"; document.head.appendChild(description); }
     description.content = descriptions[route];
+    const socialMeta = (property, value) => {
+      let tag = document.querySelector('meta[property="' + property + '"]');
+      if (!tag) { tag = document.createElement("meta"); tag.setAttribute("property", property); document.head.appendChild(tag); }
+      tag.content = value;
+    };
+    socialMeta("og:title", titles[route]);
+    socialMeta("og:description", descriptions[route]);
+    socialMeta("og:url", url);
     let canonical = document.querySelector('link[rel="canonical"]');
     if (!canonical) { canonical = document.createElement("link"); canonical.rel = "canonical"; document.head.appendChild(canonical); }
     canonical.href = url;
