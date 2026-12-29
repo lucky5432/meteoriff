@@ -334,3 +334,40 @@ footer{display:flex;justify-content:space-between;gap:15px;padding:19px 5%;color
 .temperature strong{letter-spacing:-4px}
 .temperature .degree{margin-left:8px}
 .detail-temp small{margin-left:10px}
+
+
+/* Weather-specific METEORIFF mascots: snowman for snow, cloud for rain */
+.mascot-snowman{filter:drop-shadow(0 18px 22px rgba(2,12,28,.3))}
+.snowman-body{position:absolute;left:48px;bottom:7px;width:154px;height:145px;border-radius:50%;background:radial-gradient(circle at 34% 24%,#fff 0,#eaf7ff 48%,#a9c9df 100%);border:3px solid rgba(255,255,255,.75);box-shadow:inset -12px -12px 20px rgba(65,111,151,.2),0 0 24px rgba(184,229,255,.25)}
+.snowman-head{position:absolute;z-index:2;left:78px;top:35px;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 34% 24%,#fff 0,#f2fbff 58%,#c4dfef 100%);border:3px solid rgba(255,255,255,.85);box-shadow:inset -7px -8px 13px rgba(65,111,151,.16)}
+.snowman-eye{position:absolute;top:35px;width:8px;height:11px;border-radius:50%;background:#20344d}
+.snowman-eye.eye-one{left:27px}.snowman-eye.eye-two{right:27px}
+.snowman-nose{position:absolute;top:45px;left:45px;width:25px;height:10px;border-radius:2px 90% 90% 2px;background:linear-gradient(#ffbd62,#ef792e);transform:rotate(8deg);clip-path:polygon(0 0,100% 50%,0 100%)}
+.snowman-smile{position:absolute;left:37px;top:63px;width:24px;height:12px;border-bottom:3px solid #34465b;border-radius:0 0 50% 50%}
+.snowman-scarf{position:absolute;z-index:3;left:75px;top:119px;width:102px;height:15px;border-radius:8px;background:linear-gradient(90deg,#ffbd62,#e66b62);transform:rotate(-5deg);box-shadow:0 3px 5px rgba(20,40,65,.18)}
+.snowman-scarf:after{content:"";position:absolute;right:10px;top:8px;width:16px;height:43px;border-radius:0 0 8px 8px;background:#e97869;transform:rotate(-8deg)}
+.snowman-hat{position:absolute;z-index:4;left:91px;top:12px;width:72px;height:34px;border-radius:8px 8px 2px 2px;background:linear-gradient(120deg,#243e61,#10233e);transform:rotate(-5deg)}
+.snowman-hat:after{content:"";position:absolute;left:-9px;bottom:-5px;width:90px;height:9px;border-radius:8px;background:#dcecf6}
+.snowman-hat i{position:absolute;top:-8px;right:7px;width:15px;height:15px;border-radius:50%;background:#eaf7ff}
+.snowman-arm{position:absolute;z-index:1;top:145px;width:65px;height:5px;border-radius:5px;background:#76563d}
+.snowman-arm:before,.snowman-arm:after{content:"";position:absolute;width:28px;height:4px;border-radius:4px;background:#76563d;top:-9px}
+.snowman-arm:before{left:0;transform:rotate(-28deg)}.snowman-arm:after{right:0;transform:rotate(28deg)}
+.snowman-arm.arm-left{left:8px;transform:rotate(18deg)}.snowman-arm.arm-right{right:8px;transform:rotate(-18deg)}
+.snowman-headphones{position:absolute;z-index:5;left:64px;top:28px;width:122px;height:115px;border:8px solid #192b43;border-bottom-color:transparent;border-radius:65px 65px 0 0;transform:rotate(-5deg);pointer-events:none}
+.snowman-headphones i,.snowman-headphones b{position:absolute;top:48px;width:18px;height:39px;border-radius:9px;background:linear-gradient(90deg,#142237,#6e879d,#142237);border:2px solid #192b43}
+.snowman-headphones i{left:-13px}.snowman-headphones b{right:-13px}
+.mascot-rain{filter:drop-shadow(0 18px 22px rgba(2,12,28,.3))}
+.rain-mascot-cloud{position:absolute;left:20px;top:70px;width:210px;height:105px;border-radius:60px;background:linear-gradient(180deg,#e4f3ff,#8daec9 75%,#617f9e);border:3px solid rgba(231,247,255,.8);box-shadow:inset -10px -12px 18px rgba(43,75,111,.22),0 0 28px rgba(157,211,255,.35)}
+.rain-mascot-cloud:before,.rain-mascot-cloud:after{content:"";position:absolute;border-radius:50%;background:inherit;border-top:3px solid rgba(231,247,255,.8)}
+.rain-mascot-cloud:before{width:105px;height:105px;left:28px;top:-48px}
+.rain-mascot-cloud:after{width:88px;height:88px;right:22px;top:-30px}
+.rain-mascot-cloud>i,.rain-mascot-cloud>b,.rain-mascot-cloud>em{position:absolute;z-index:2;display:block;border-radius:50%;background:#263d58}
+.rain-mascot-cloud>i{left:76px;top:49px;width:8px;height:13px}.rain-mascot-cloud>b{right:72px;top:49px;width:8px;height:13px}
+.rain-mascot-cloud>em{left:91px;top:67px;width:27px;height:12px;background:transparent;border-bottom:4px solid #38516a}
+.rain-mascot-drops{position:absolute;left:45px;top:177px;width:165px;height:65px}
+.rain-mascot-drops i{position:absolute;width:13px;height:22px;border-radius:70% 20% 65% 65%;background:linear-gradient(#a8eaff,#42a9e4);transform:rotate(18deg);animation:rainMascotDrop 1.4s ease-in-out infinite}
+.rain-mascot-drops i:nth-child(1){left:15px;top:2px}.rain-mascot-drops i:nth-child(2){left:75px;top:14px;animation-delay:.35s}.rain-mascot-drops i:nth-child(3){right:12px;top:0;animation-delay:.7s}
+.rain-mascot-headphones{position:absolute;z-index:3;left:47px;top:48px;width:155px;height:126px;border:8px solid #192b43;border-bottom-color:transparent;border-radius:80px 80px 0 0;pointer-events:none}
+.rain-mascot-headphones:before,.rain-mascot-headphones:after{content:"";position:absolute;top:55px;width:20px;height:38px;border-radius:9px;background:linear-gradient(90deg,#142237,#6e879d,#142237);border:2px solid #192b43}
+.rain-mascot-headphones:before{left:-14px}.rain-mascot-headphones:after{right:-14px}
+@keyframes rainMascotDrop{0%,100%{transform:translateY(0) rotate(18deg);opacity:.65}50%{transform:translateY(9px) rotate(18deg);opacity:1}}
