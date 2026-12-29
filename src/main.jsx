@@ -80,7 +80,12 @@ function App() {
   const [activeTab, setActiveTab] = useState("Home");
   const [language, setLanguage] = useState("DE");
   const [showSearch, setShowSearch] = useState(false);
+  const [panel, setPanel] = useState("");
+  const [notice, setNotice] = useState("");
+  const [moodIndex, setMoodIndex] = useState(0);
   const track = tracks[city.sky];
+  const navKeys = ["Home","Weather","Music","Cities","Mood"];
+  const moodMessages = language === "EN" ? ["Make today your kind of sunshine.","A little rain can make room for a brighter story.","Take a breath. Your moment is here."] : ["Mach heute zu deinem Sonnentag.","Nach Regen kommt wieder Licht.","Atme durch. Dieser Moment gehört dir."];
   const tr = copy[language];
   const cityCountry = tr.countries[city.country] || city.country;
   const condition = tr.conditions[city.condition] || city.condition;
@@ -96,7 +101,7 @@ function App() {
   return <main className="app-shell">
     <header className="topbar">
       <a className="brand" href="#" onClick={() => setActiveTab("Home")}><span className="brand-mark"><CloudSun size={30}/><Music2 size={17}/></span><span><strong>METEO<span>RIFF</span></strong><small>FEEL THE FORECAST. PLAY YOUR MOOD.</small></span></a>
-      <nav>{tr.nav.map((t,i)=><button key={t} className={activeTab===t?"nav-active":""} onClick={()=>setActiveTab(t)}>{[<Sun/>,<Cloud/>,<Music2/>,<MapPin/>,<Smile/>][i]}<span>{t}</span></button>)}</nav>
+      <nav>{tr.nav.map((t,i)=><button key={t} className={activeTab===t?"nav-active":""} onClick={()=>{setActiveTab(navKeys[i]);setPanel(navKeys[i]==="Home"?"":navKeys[i]);}}>{[<Sun/>,<Cloud/>,<Music2/>,<MapPin/>,<Smile/>][i]}<span>{t}</span></button>)}</nav>
       <div className="top-actions"><button className="language" onClick={()=>setLanguage(language==="DE"?"EN":"DE")} aria-label="Change language"><Globe2 size={16}/>{language}⌄</button><button className="icon-button" onClick={()=>setShowSearch(!showSearch)} aria-label="Stadt suchen"><Search/></button></div>
     </header>
 
@@ -124,8 +129,9 @@ function App() {
         <div className="forecast-strip"><div className="strip-title">{tr.hourly}</div>{forecast.map((f,i)=><div className={i===0?"forecast-item current":"forecast-item"} key={f.t}><small>{f.t}</small>{iconFor(f.k)}<strong>{f.v}°</strong></div>)}</div>
         <div className="week-strip"><div className="strip-title">{tr.days}</div>{tr.weekDays.map((d,i)=><div className="week-item" key={d}><small>{d}</small>{iconFor(i===2?"rain":i===1?"cloudsun":"sun")}<strong>{city.temp+2-i}°</strong><span>{city.temp-5-i}°</span></div>)}</div>
       </div>
-      <div className="hero-bottom"><button onClick={()=>setActiveTab("Musik")}><Music2/><span>{tr.actions[0]}</span></button><button onClick={()=>setActiveTab("Wetter")}><Share2/><span>{tr.actions[1]}</span></button><button onClick={()=>setActiveTab("Mood")}><Smile/><span>{tr.actions[2]}</span></button><button onClick={()=>setActiveTab("Wetter")}><Sparkles/><span>{tr.actions[3]}</span></button><button onClick={()=>setShowSearch(true)}><Globe2/><span>{tr.actions[4]}</span></button></div>
+      <div className="hero-bottom"><button onClick={()=>{setPanel("Music");setActiveTab("Music");}}><Music2/><span>{tr.actions[0]}</span></button><button onClick={async()=>{try{if(navigator.share){await navigator.share({title:"METEORIFF",text:city.name+" "+city.temp+"°C – "+condition,url:location.href});}else{await navigator.clipboard.writeText(location.href);setNotice(language==="EN"?"Link copied":"Link kopiert");}}catch(e){setNotice(language==="EN"?"Sharing unavailable":"Teilen nicht verfügbar");}}}><Share2/><span>{tr.actions[1]}</span></button><button onClick={()=>{setPanel("Mood");setActiveTab("Mood");}}><Smile/><span>{tr.actions[2]}</span></button><button onClick={()=>{setPanel("Weather");setActiveTab("Weather");}}><Sparkles/><span>{tr.actions[3]}</span></button><button onClick={()=>{setPanel("Cities");setActiveTab("Cities");}}><Globe2/><span>{tr.actions[4]}</span></button></div>
     </section>
+    {panel && <section className="detail-panel"><button onClick={()=>{setPanel("");setNotice("");}}>{tr.close} ✕</button><h2>{panel==="Weather"?(language==="EN"?"Weather forecast":"Wettervorhersage"):panel==="Music"?(language==="EN"?"Weather soundtracks":"Wetter-Soundtracks"):panel==="Cities"?(language==="EN"?"Explore cities":"Städte entdecken"):(language==="EN"?"Daily mood":"Tages-Mood")}</h2>{notice && <p>{notice}</p>}{panel==="Cities" && cities.map(c=><button key={c.name} onClick={()=>{chooseCity(c);setPanel("");}}>{c.name}, {tr.countries[c.country]||c.country} · {c.temp}°C</button>)}{panel==="Weather" && <p>{city.name}: {forecast.map(x=>x.t+" "+x.v+"°").join(" · ")}</p>}{panel==="Music" && <p>{language==="EN"?"Audio tracks are not connected yet; playback is not available.":"Musikdateien sind noch nicht eingebunden; Wiedergabe ist noch nicht verfügbar."} {track.title}</p>}{panel==="Mood" && <><p>{moodMessages[moodIndex]}</p><button onClick={()=>setMoodIndex((moodIndex+1)%moodMessages.length)}>{language==="EN"?"Another mood":"Neuer Mood"}</button></>}</section>}
     <footer><span>© 2026 METEORIFF</span><span>WEATHER HAS A SOUNDTRACK <Music2 size={13}/></span><span>{tr.tagline}</span></footer>
   </main>;
 }
