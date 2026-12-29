@@ -389,3 +389,43 @@ footer{display:flex;justify-content:space-between;gap:15px;padding:19px 5%;color
 .seo-content-item h3{margin:0 0 8px;color:#c9e5ff;font-size:16px;line-height:1.4;font-weight:700}
 .seo-content-item p{margin:0;color:#b9c9dc;font-size:14px;line-height:1.75}
 @media(max-width:600px){.seo-content{width:calc(100% - 24px);margin:24px auto}.seo-content-inner{padding:20px 17px;border-radius:17px}.seo-content-item{padding:14px 0}.seo-content-item p{font-size:13px;line-height:1.7}}
+
+
+/* Automatic local day/night presentation */
+.scene-night{background:linear-gradient(180deg,#07142f 0%,#172b50 48%,#0b1c38 100%)!important}
+.scene-night:before{background:radial-gradient(ellipse at 75% 24%,rgba(115,151,211,.18),transparent 30%),linear-gradient(180deg,rgba(3,10,29,.05),rgba(2,9,25,.42))}
+.scene-night .scene-glow{background:rgba(91,135,202,.18);left:55%;top:3%}
+.scene-night .sun-orb{opacity:0!important;transform:scale(.5)}
+.scene-night .moon-orb{opacity:1;background:radial-gradient(circle at 35% 30%,#fffde8,#e6e6d4 70%,#b9c5dc);box-shadow:0 0 30px rgba(220,232,255,.6),0 0 85px rgba(154,190,255,.3)}
+.scene-night .cloud{background:linear-gradient(180deg,#8297b6,#405674);opacity:.62}
+.scene-night .mountain-back{border-bottom-color:#344a6d}
+.scene-night .mountain-front{border-bottom-color:#1d3558}
+.scene-night .lake{background:linear-gradient(180deg,rgba(44,91,132,.85),#091b36 78%)}
+.scene-night .shore,.scene-night .hill{background:linear-gradient(15deg,#0a2634,#234a54 65%,#496276)}
+.scene-night .sparkle{color:#e5edff;text-shadow:0 0 18px #b9d8ff}
+.scene-night.scene-rain{background:linear-gradient(180deg,#101d38,#243a58 52%,#0b1b35)!important}
+.scene-night.scene-snow{background:linear-gradient(180deg,#182b4b,#344e6b 55%,#122844)!important}
+.mascot-moon{filter:drop-shadow(0 18px 24px rgba(2,12,28,.38))}
+.moon-mascot-body{position:absolute;left:28px;top:22px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff8d9 0,#f5d987 55%,#d9a94e 100%);box-shadow:inset -12px -13px 20px rgba(116,79,34,.18),0 0 35px rgba(255,224,155,.3);overflow:hidden}
+.moon-mascot-body:after{content:"";position:absolute;right:-55px;top:-24px;width:165px;height:230px;border-radius:50%;background:#102747;box-shadow:-8px 0 15px rgba(139,119,72,.12)}
+.moon-mascot-crater{position:absolute;z-index:1;border-radius:50%;background:rgba(201,155,72,.2);box-shadow:inset 2px 3px 6px rgba(131,90,35,.12)}
+.moon-mascot-crater.crater-one{left:36px;top:42px;width:26px;height:18px}
+.moon-mascot-crater.crater-two{left:61px;bottom:35px;width:16px;height:12px}
+.moon-mascot-eye{position:absolute;z-index:2;top:82px;width:10px;height:17px;border-radius:50%;background:#1b2b43}
+.moon-mascot-eye.eye-one{left:48px}.moon-mascot-eye.eye-two{left:103px}
+.moon-mascot-cheek{position:absolute;z-index:2;top:111px;width:24px;height:12px;border-radius:50%;background:rgba(245,112,85,.38);filter:blur(3px)}
+.moon-mascot-cheek.cheek-one{left:24px}.moon-mascot-cheek.cheek-two{left:111px}
+.moon-mascot-smile{position:absolute;z-index:2;left:70px;top:111px;width:29px;height:17px;border-bottom:4px solid #70432d;border-radius:0 0 50% 50%}
+.moon-mascot-stars{position:absolute;inset:0;color:#ffe6a0;text-shadow:0 0 14px rgba(255,220,145,.9)}
+.moon-mascot-stars i,.moon-mascot-stars b,.moon-mascot-stars em{position:absolute;font-style:normal;animation:twinkle 2.8s ease-in-out infinite}
+.moon-mascot-stars i{right:9px;top:36px;font-size:27px}
+.moon-mascot-stars b{right:0;bottom:48px;font-size:20px;animation-delay:.8s}
+.moon-mascot-stars em{left:8px;bottom:20px;font-size:15px;animation-delay:1.3s}
+.moon-mascot-headphones{position:absolute;z-index:4;left:17px;top:7px;width:210px;height:190px;border:9px solid #19283d;border-bottom-color:transparent;border-radius:50% 50% 0 0;transform:rotate(-8deg);pointer-events:none}
+.moon-mascot-headphones i,.moon-mascot-headphones b{position:absolute;top:75px;width:27px;height:60px;border-radius:12px;background:linear-gradient(90deg,#142237,#627a91,#142237);border:3px solid #17283f}
+.moon-mascot-headphones i{left:-12px}.moon-mascot-headphones b{right:-12px}
+.moon-mascot-headphones em{position:absolute;left:24px;bottom:-12px;width:24px;height:12px;border-radius:8px;background:#19283d}
+@media(max-width:680px){.moon-mascot-body{left:16px;top:14px;width:128px;height:128px}.moon-mascot-body:after{right:-39px;top:-16px;width:111px;height:155px}.moon-mascot-eye{top:55px;width:7px;height:11px}.moon-mascot-eye.eye-one{left:32px}.moon-mascot-eye.eye-two{left:69px}.moon-mascot-cheek{top:75px;width:16px;height:8px}.moon-mascot-cheek.cheek-one{left:16px}.moon-mascot-cheek.cheek-two{left:74px}.moon-mascot-smile{left:46px;top:75px;width:20px;height:12px;border-bottom-width:3px}.moon-mascot-headphones{left:8px;top:2px;width:145px;height:135px;border-width:7px}.moon-mascot-headphones i,.moon-mascot-headphones b{top:51px;width:20px;height:43px;border-width:2px}.moon-mascot-headphones i{left:-10px}.moon-mascot-headphones b{right:-10px}.moon-mascot-stars i{right:1px;top:23px;font-size:19px}.moon-mascot-stars b{right:-3px;bottom:33px;font-size:15px}.moon-mascot-stars em{left:0;bottom:12px;font-size:11px}}
+.weather-symbol:has(svg.lucide-moon){color:#d7e8ff}
+.weather-symbol:has(svg.lucide-moon) svg{fill:none;color:#e6edff;filter:drop-shadow(0 0 12px rgba(202,222,255,.6))}
+.forecast-item:has(svg.lucide-cloud-moon) svg,.forecast-item:has(svg.lucide-cloud-rain) svg{color:#9edbff}
