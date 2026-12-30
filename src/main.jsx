@@ -138,13 +138,10 @@ function MorningConcert({ language }) {
       <span className="concert-kicker">☀️ METEORIFF · {language === "EN" ? "MORNING LIVE" : "MORGENKONZERT"}</span>
       <h2>{language === "EN" ? "Good morning, superstar!" : "Guten Morgen, Superstar!"}</h2>
       <p>{language === "EN" ? "A little song to make your day brighter." : "Ein kleiner Song für einen strahlenden Start in deinen Tag."}</p>
+      <div className="concert-mascot-display"><img className={"concert-mascot-gif" + (playing ? " gif-playing" : "")} src="/images/meteoriff-morning-mascot.gif" alt="METEORIFF Sonnen-Maskottchen auf der Konzertbühne" /></div>
       <button className="concert-play" type="button" onClick={toggle}><span>{playing ? "Ⅱ" : "▶"}</span>{playing ? (language === "EN" ? "Pause concert" : "Konzert pausieren") : (language === "EN" ? "Start the concert" : "Konzert starten")}</button>
       {audioError && <small className="concert-error">{language === "EN" ? "The song could not be played. Please check the audio file." : "Der Song konnte nicht abgespielt werden. Bitte Audiodatei prüfen."}</small>}
       <audio ref={audioRef} src="/music/Good Morning, Little.mp3" preload="metadata" onEnded={() => setPlaying(false)} onError={() => { setAudioError(true); setPlaying(false); }} />
-    </div>
-    <div className={"concert-stage" + (playing ? " is-singing" : "")} aria-label="METEORIFF singing sun mascot">
-      {playing && <img className="concert-mascot-gif" src="/images/meteoriff-morning-mascot.gif" alt="METEORIFF Sonnen-Maskottchen singt und tanzt auf der Bühne" />}
-      {!playing && <div className="concert-mascot-placeholder">☀️</div>}
     </div>
   </section>;
 }
