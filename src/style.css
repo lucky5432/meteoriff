@@ -488,3 +488,11 @@ footer{display:flex;justify-content:space-between;gap:15px;padding:19px 5%;color
 @keyframes legDance{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
 @media(max-width:650px){.morning-concert{min-height:275px}.concert-stage{flex-basis:155px;transform:scale(.62);transform-origin:center right;margin-left:-95px;margin-right:-42px}.concert-stage.is-singing{animation:concertPerformance .75s ease-in-out infinite}}
 @media(prefers-reduced-motion:reduce){.concert-stage,.concert-stage.is-singing,.concert-stage *{animation:none!important;transition:none!important}}
+
+
+/* Use the supplied animated GIF as the actual morning concert mascot */
+.concert-stage{position:relative;flex:0 0 min(42%,390px);height:290px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.concert-mascot-gif{display:block;width:min(100%,290px);height:auto;max-height:280px;object-fit:contain;border-radius:18px;filter:drop-shadow(0 12px 24px rgba(0,0,0,.22))}
+.concert-mascot-placeholder{font-size:92px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.2))}
+.concert-stage.is-singing{animation:none}
+@media(max-width:650px){.concert-stage{flex:0 0 118px;height:185px;overflow:visible}.concert-mascot-gif{width:190px;max-width:none;max-height:185px;border-radius:12px}.concert-mascot-placeholder{font-size:58px}}
