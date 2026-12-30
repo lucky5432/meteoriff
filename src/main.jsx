@@ -119,6 +119,25 @@ function MorningConcert({ language }) {
   const animationFrameRef = useRef(0);
   const [playing, setPlaying] = useState(false);
   const [audioError, setAudioError] = useState(false);
+  const [isMorningWindow, setIsMorningWindow] = useState(() => {
+    const hour = new Date().getHours();
+    return hour >= 7 && hour < 10;
+  });
+
+  useEffect(() => {
+    const updateLocalTime = () => {
+      const hour = new Date().getHours();
+      const visible = hour >= 7 && hour < 10;
+      setIsMorningWindow(visible);
+      if (!visible && audioRef.current && !audioRef.current.paused) {
+        audioRef.current.pause();
+        setPlaying(false);
+      }
+    };
+    updateLocalTime();
+    const timer = window.setInterval(updateLocalTime, 15000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const paintMascot = () => {
     const canvas = mascotCanvasRef.current;
@@ -180,6 +199,8 @@ function MorningConcert({ language }) {
     setPlaying(false);
     if (audioRef.current) audioRef.current.pause();
   };
+  if (!isMorningWindow) return null;
+
   return <section className="morning-concert" aria-label={language === "EN" ? "METEORIFF morning concert" : "METEORIFF Morgenkonzert"}>
     <div className="concert-copy">
       <span className="concert-kicker">☀️ METEORIFF · {language === "EN" ? "MORNING LIVE" : "MORGENKONZERT"}</span>
