@@ -503,3 +503,9 @@ footer{display:flex;justify-content:space-between;gap:15px;padding:19px 5%;color
 .concert-mascot-gif{display:block;width:min(100%,300px);height:100%;object-fit:contain;object-position:left center;border-radius:16px;filter:drop-shadow(0 12px 22px rgba(0,0,0,.22))}
 .concert-play{position:relative;z-index:3}
 @media(max-width:650px){.concert-mascot-display{height:190px;margin:6px 0 0}.concert-mascot-gif{width:min(100%,260px);object-position:left center}}
+
+
+/* Keep the GIF visible as a frozen canvas frame; only redraw while concert plays */
+.concert-mascot-display{position:relative}
+.concert-mascot-source{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;left:-10000px!important;top:0!important}
+canvas.concert-mascot-gif{object-fit:contain}
