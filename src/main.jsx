@@ -114,8 +114,51 @@ const featuredCities = [
 
 function MorningConcert({ language }) {
   const audioRef = useRef(null);
+  const mascotImageRef = useRef(null);
+  const mascotCanvasRef = useRef(null);
+  const animationFrameRef = useRef(0);
   const [playing, setPlaying] = useState(false);
   const [audioError, setAudioError] = useState(false);
+
+  const paintMascot = () => {
+    const canvas = mascotCanvasRef.current;
+    const image = mascotImageRef.current;
+    if (!canvas || !image || !image.complete || !image.naturalWidth) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    if (canvas.width !== image.naturalWidth || canvas.height !== image.naturalHeight) {
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+    }
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+  };
+
+  useEffect(() => {
+    const image = mascotImageRef.current;
+    if (!image) return;
+    if (image.complete) paintMascot();
+    else image.addEventListener("load", paintMascot, { once: true });
+    return () => image.removeEventListener("load", paintMascot);
+  }, []);
+
+  useEffect(() => {
+    if (!playing) {
+      if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
+      animationFrameRef.current = 0;
+      return;
+    }
+    const draw = () => {
+      paintMascot();
+      animationFrameRef.current = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => {
+      if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
+      animationFrameRef.current = 0;
+    };
+  }, [playing]);
+
   const toggle = async () => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -133,15 +176,22 @@ function MorningConcert({ language }) {
       setPlaying(false);
     }
   };
+  const stopConcert = () => {
+    setPlaying(false);
+    if (audioRef.current) audioRef.current.pause();
+  };
   return <section className="morning-concert" aria-label={language === "EN" ? "METEORIFF morning concert" : "METEORIFF Morgenkonzert"}>
     <div className="concert-copy">
       <span className="concert-kicker">☀️ METEORIFF · {language === "EN" ? "MORNING LIVE" : "MORGENKONZERT"}</span>
       <h2>{language === "EN" ? "Good morning, superstar!" : "Guten Morgen, Superstar!"}</h2>
       <p>{language === "EN" ? "A little song to make your day brighter." : "Ein kleiner Song für einen strahlenden Start in deinen Tag."}</p>
-      <div className="concert-mascot-display"><img className={"concert-mascot-gif" + (playing ? " gif-playing" : "")} src="/images/meteoriff-morning-mascot.gif" alt="METEORIFF Sonnen-Maskottchen auf der Konzertbühne" /></div>
+      <div className="concert-mascot-display">
+        <canvas ref={mascotCanvasRef} className="concert-mascot-gif" aria-label="METEORIFF Sonnen-Maskottchen" />
+        <img ref={mascotImageRef} className="concert-mascot-source" src="/images/meteoriff-morning-mascot.gif" alt="" aria-hidden="true" />
+      </div>
       <button className="concert-play" type="button" onClick={toggle}><span>{playing ? "Ⅱ" : "▶"}</span>{playing ? (language === "EN" ? "Pause concert" : "Konzert pausieren") : (language === "EN" ? "Start the concert" : "Konzert starten")}</button>
       {audioError && <small className="concert-error">{language === "EN" ? "The song could not be played. Please check the audio file." : "Der Song konnte nicht abgespielt werden. Bitte Audiodatei prüfen."}</small>}
-      <audio ref={audioRef} src="/music/Good Morning, Little.mp3" preload="metadata" onEnded={() => setPlaying(false)} onError={() => { setAudioError(true); setPlaying(false); }} />
+      <audio ref={audioRef} src="/music/Good Morning, Little.mp3" preload="metadata" onEnded={stopConcert} onError={() => { setAudioError(true); stopConcert(); }} />
     </div>
   </section>;
 }
