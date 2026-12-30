@@ -120,6 +120,7 @@ function MorningConcert({ language }) {
   const [playing, setPlaying] = useState(false);
   const [audioError, setAudioError] = useState(false);
   const [mouthLevel, setMouthLevel] = useState(0);
+  const [viseme, setViseme] = useState("closed");
   useEffect(() => () => {
     if (frameRef.current) cancelAnimationFrame(frameRef.current);
     if (audioContextRef.current && audioContextRef.current.state !== "closed") audioContextRef.current.close();
@@ -132,7 +133,8 @@ function MorningConcert({ language }) {
     if (!audioContextRef.current) {
       const ctx = new AudioContextClass();
       const analyser = ctx.createAnalyser();
-      analyser.fftSize = 256;
+      analyser.fftSize = 1024;
+      analyser.smoothingTimeConstant = 0.58;
       const source = ctx.createMediaElementSource(audio);
       source.connect(analyser);
       analyser.connect(ctx.destination);
@@ -142,12 +144,23 @@ function MorningConcert({ language }) {
     await audioContextRef.current.resume();
     const data = new Uint8Array(analyserRef.current.frequencyBinCount);
     const sample = () => {
-      if (!audioRef.current || audioRef.current.paused) { setMouthLevel(0); return; }
-      analyserRef.current.getByteTimeDomainData(data);
-      let energy = 0;
-      for (let i = 0; i < data.length; i++) { const v = (data[i] - 128) / 128; energy += v * v; }
-      const level = Math.min(1, Math.sqrt(energy / data.length) * 5.5);
-      setMouthLevel(level);
+      if (!audioRef.current || audioRef.current.paused) { setMouthLevel(0); setViseme("closed"); return; }
+      analyserRef.current.getByteFrequencyData(data);
+      const binHz = audioContextRef.current.sampleRate / analyserRef.current.fftSize;
+      const band = (lo, hi) => {
+        const a = Math.max(0, Math.floor(lo / binHz));
+        const b = Math.min(data.length, Math.ceil(hi / binHz));
+        let total = 0;
+        for (let i = a; i < b; i++) total += data[i] / 255;
+        return total / Math.max(1, b - a);
+      };
+      const low = band(120, 650);
+      const mid = band(650, 2200);
+      const high = band(2200, 6000);
+      const energy = Math.min(1, (low * .52 + mid * .34 + high * .14) * 2.8);
+      const next = energy < .075 ? "closed" : high > mid * 1.22 ? "wide" : low > mid * 1.18 ? "round" : mid > .11 ? "open" : "small";
+      setMouthLevel(energy);
+      setViseme(next);
       frameRef.current = requestAnimationFrame(sample);
     };
     if (frameRef.current) cancelAnimationFrame(frameRef.current);
@@ -156,7 +169,7 @@ function MorningConcert({ language }) {
   const toggle = async () => {
     const audio = audioRef.current;
     if (!audio) return;
-    if (playing) { audio.pause(); setPlaying(false); setMouthLevel(0); return; }
+    if (playing) { audio.pause(); setPlaying(false); setMouthLevel(0); setViseme("closed"); return; }
     try { await startMeter(); await audio.play(); setAudioError(false); setPlaying(true); }
     catch { setAudioError(true); setPlaying(false); }
   };
@@ -166,12 +179,23 @@ function MorningConcert({ language }) {
       <h2>{language === "EN" ? "Good morning, superstar!" : "Guten Morgen, Superstar!"}</h2>
       <p>{language === "EN" ? "A little song to make your day brighter." : "Ein kleiner Song für einen strahlenden Start in deinen Tag."}</p>
       <button className="concert-play" type="button" onClick={toggle}><span>{playing ? "Ⅱ" : "▶"}</span>{playing ? (language === "EN" ? "Pause concert" : "Konzert pausieren") : (language === "EN" ? "Start the concert" : "Konzert starten")}</button>
-      {audioError && <small className="concert-error">{language === "EN" ? "The song file is not connected yet." : "Die Songdatei ist noch nicht eingebunden."}</small>}
-      <audio ref={audioRef} src="/music/Good Morning, Little.mp3" preload="none" onEnded={() => { setPlaying(false); setMouthLevel(0); }} onError={() => { setAudioError(true); setPlaying(false); setMouthLevel(0); }} />
+      {audioError && <small className="concert-error">{language === "EN" ? "The song file could not be played. Check the file path." : "Die Songdatei konnte nicht abgespielt werden. Bitte Dateipfad prüfen."}</small>}
+      <audio ref={audioRef} src="/music/Good Morning, Little.mp3" preload="metadata" onEnded={() => { setPlaying(false); setMouthLevel(0); setViseme("closed"); }} onError={() => { setAudioError(true); setPlaying(false); setMouthLevel(0); setViseme("closed"); }} />
     </div>
-    <div className={"concert-mascot" + (playing ? " is-singing" : "")} style={{"--mouth-level": mouthLevel}} aria-hidden="true">
-      <div className="concert-sun"><i className="concert-eye eye-left"/><i className="concert-eye eye-right"/><i className="concert-mouth"/><b className="concert-blush blush-left"/><b className="concert-blush blush-right"/></div>
-      <div className="concert-headphones"><i/><b/></div><div className="concert-mic">🎤</div><div className="concert-note note-one">♪</div><div className="concert-note note-two">♫</div>
+    <div className={"concert-stage" + (playing ? " is-singing" : "")} aria-hidden="true">
+      <div className="concert-sun">
+        <i className="concert-eye eye-left"/><i className="concert-eye eye-right"/>
+        <i className={"concert-mouth viseme-" + viseme} style={{"--mouth-level": mouthLevel}}/>
+        <b className="concert-blush blush-left"/><b className="concert-blush blush-right"/>
+        <span className="concert-shades"/>
+      </div>
+      <div className="concert-headphones"><i/><b/></div>
+      <div className="concert-hoodie"><span>METEORIFF</span></div>
+      <div className="concert-leg leg-left"/><div className="concert-leg leg-right"/>
+      <div className="concert-shoe shoe-left"/><div className="concert-shoe shoe-right"/>
+      <div className="concert-mic-stand"><i/><b/></div>
+      <div className="concert-note note-one">♪</div><div className="concert-note note-two">♫</div>
+      <div className="concert-stage-light light-one"/><div className="concert-stage-light light-two"/>
     </div>
   </section>;
 }
