@@ -1,7 +1,48 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <script>(function(s){s.dataset.zone='12604197',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+    <!-- In-Page Push: max. 3 script starts per rolling 24h, at least 10 min apart. -->
+    <script>
+      (function () {
+        var KEY = 'meteoriff_ipp_schedule_v1';
+        var INTERVAL = 10 * 60 * 1000;
+        var WINDOW = 24 * 60 * 60 * 1000;
+        var MAX = 3;
+        try {
+          var now = Date.now();
+          var state = JSON.parse(localStorage.getItem(KEY) || 'null') || { starts: [], nextAt: now + INTERVAL };
+          state.starts = (Array.isArray(state.starts) ? state.starts : []).filter(function (t) {
+            return typeof t === 'number' && now - t < WINDOW;
+          });
+          if (state.starts.length >= MAX) {
+            localStorage.setItem(KEY, JSON.stringify(state));
+            return;
+          }
+          if (typeof state.nextAt !== 'number' || state.nextAt < now) {
+            state.nextAt = now;
+          }
+          localStorage.setItem(KEY, JSON.stringify(state));
+          setTimeout(function () {
+            try {
+              var current = JSON.parse(localStorage.getItem(KEY) || 'null') || { starts: [], nextAt: Date.now() };
+              var time = Date.now();
+              current.starts = (Array.isArray(current.starts) ? current.starts : []).filter(function (t) {
+                return typeof t === 'number' && time - t < WINDOW;
+              });
+              var last = current.starts.length ? current.starts[current.starts.length - 1] : 0;
+              if (current.starts.length >= MAX || (last && time - last < INTERVAL)) return;
+              var script = document.createElement('script');
+              script.dataset.zone = '12604197';
+              script.src = 'https://nap5k.com/tag.min.js';
+              (document.head || document.documentElement).appendChild(script);
+              current.starts.push(time);
+              current.nextAt = time + INTERVAL;
+              localStorage.setItem(KEY, JSON.stringify(current));
+            } catch (e) {}
+          }, Math.max(0, state.nextAt - now));
+        } catch (e) {}
+      })();
+    </script>
     <script>(function(s){s.dataset.zone='12604234',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
