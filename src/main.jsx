@@ -490,34 +490,6 @@ function MusicLibrary({ language, city, selectedTrackId, onSelectTrack }) {
   </section>;
 }
 
-function HilltopBanner({ language }) {
-  const slotRef = useRef(null);
-
-  useEffect(() => {
-    const slot = slotRef.current;
-    if (!slot) return;
-    const loader = document.createElement("script");
-    loader.text = `(function(kawv){
-      var d = document,
-          s = d.createElement('script'),
-          l = d.currentScript || d.scripts[d.scripts.length - 1];
-      s.settings = kawv || {};
-      s.src = "//unfoldedtrade.com/b.XCVEsGdbGhl/0SYmW/cm/aermc9BuoZNUSldkZPBTKci3/O/Tak/3DOnDHknt/NGzyco5aOQTUcx5GMqwj";
-      s.async = true;
-      s.referrerPolicy = 'no-referrer-when-downgrade';
-      l.parentNode.insertBefore(s, l);
-    })({});`;
-    slot.appendChild(loader);
-    return () => slot.replaceChildren();
-  }, []);
-
-  return <section className="ad-placement" aria-label={language === "EN" ? "Advertisement" : "Werbung"}>
-    <span className="ad-placement-label">{language === "EN" ? "ADVERTISEMENT" : "ANZEIGE"}</span>
-    <div className="hilltop-banner-slot" ref={slotRef} />
-  </section>;
-}
-
-
 const memeLines = {
  sunny:{fun:[["ICH WOLLTE NUR KURZ RAUS.","BIN JETZT SEIT 3 STUNDEN IN DER SONNE. 😎","SUNSHINE MODE ON."],["UV-INDEX HOCH.","MOTIVATION AUCH. ☀️","GUTE LAUNE INKLUSIVE."],["SONNE IM GESICHT.","PROBLEME IM FLUGMODUS. ✈️","LET YOUR LIGHT SHINE."]],motivation:[["DEIN TAG. DEIN MOMENT.","LASS DEIN LICHT LEUCHTEN. ✨","MAKE TODAY COUNT."],["KLEINE SCHRITTE.","GROSSE SONNENAUFGÄNGE. 🌅","KEEP MOVING FORWARD."],["DU MUSST NICHT PERFEKT SEIN.","NUR MUTIG GENUG, ANZUFANGEN. 💛","START WHERE YOU ARE."]]},
  rain:{fun:[["ICH WOLLTE NUR KURZ RAUS.","WETTER: DAS WAR WOHL ZU OPTIMISTISCH. 🌧️","UMBRELLA? TOO LATE."],["REGEN?","MEIN HAAR HAT SCHON GEKÜNDIGT. ☔","FREE SHOWER TODAY."],["DAS IST KEIN REGEN.","DAS IST EIN HIMMEL-LEAK. 💧","SKY UPDATE FAILED."]],motivation:[["AUCH REGEN HAT EINEN SINN.","WACHSE TROTZDEM WEITER. 🌱","KEEP GROWING."],["GRAUE WOLKEN SIND NICHT DAS ENDE.","DAHINTER WARTET LICHT. 🌈","THE SUN WILL RETURN."],["JEDER STURM ZIEHT WEITER.","BLEIB IN BEWEGUNG. 💙","YOU'VE GOT THIS."]]},
@@ -958,7 +930,7 @@ function App() {
     {route !== "home" && !["imprint","privacy","contact"].includes(route) && <FullPage route={route} language={language} city={city} setCity={setCity} forecast={forecast} weatherDays={weatherDays} weatherLoading={weatherLoading} weatherError={weatherError} moodMessages={moodMessages} moodIndex={moodIndex} setMoodIndex={setMoodIndex} onBack={()=>navigate(route === "weather" && returnRoute === "cities" ? "cities" : "home")} onSelectCity={()=>setReturnRoute("cities")}/>}
     {panel && route === "home" && <section className="detail-panel"><button onClick={()=>{setPanel("");setNotice("");}}>{tr.close} ✕</button><h2>{panel==="Weather"?(language==="EN"?"Weather forecast":"Wettervorhersage"):panel==="Music"?(language==="EN"?"Weather soundtracks":"Wetter-Soundtracks"):panel==="Cities"?(language==="EN"?"Explore cities":"Städte entdecken"):(language==="EN"?"Daily mood":"Tages-Mood")}</h2>{notice && <p>{notice}</p>}{panel==="Cities" && cities.map(c=><button key={c.name} onClick={()=>{chooseCity(c);setPanel("");}}>{c.name}, {tr.countries[c.country]||c.country} · {c.temp}°C</button>)}{panel==="Weather" && <p>{city.name}: {forecast.map(x=>x.t+" "+x.v+"°").join(" · ")}</p>}{panel==="Music" && <p>{language==="EN"?"Audio tracks are not connected yet; playback is not available.":"Musikdateien sind noch nicht eingebunden; Wiedergabe ist noch nicht verfügbar."} {track.title}</p>}{panel==="Mood" && <><p>{moodMessages[moodIndex]}</p><button onClick={()=>setMoodIndex((moodIndex+1)%moodMessages.length)}>{language==="EN"?"Another mood":"Neuer Mood"}</button></>}</section>}
     {!["imprint","privacy","contact"].includes(route) && seoSections[language]?.[route] && <section className="seo-content" aria-labelledby="seo-content-title"><div className="seo-content-inner"><h2 id="seo-content-title">{language === "EN" ? "Discover more about METEORIFF" : "Mehr über METEORIFF entdecken"}</h2>{seoSections[language][route].map(([heading,body]) => <article className="seo-content-item" key={heading}><h3>{heading}</h3><p>{body}</p></article>)}</div></section>}
-    {!["imprint","privacy","contact"].includes(route) && <HilltopBanner language={language}/>}\n    <footer><span>© 2026 METEORIFF</span><span>WEATHER HAS A SOUNDTRACK <Music2 size={13}/></span><span>{tr.tagline}</span><nav className="legal-footer"><a href={localizedPath("imprint")}>{language==="EN"?"Imprint":"Impressum"}</a><a href={localizedPath("privacy")}>{language==="EN"?"Privacy":"Datenschutz"}</a><a href={localizedPath("contact")}>{language==="EN"?"Contact":"Kontakt"}</a></nav></footer>
+    {!["imprint","privacy","contact"].includes(route) && <section className="quick-discover" aria-label={language === "EN" ? "Explore METEORIFF" : "METEORIFF entdecken"}><div className="quick-discover-inner"><span className="experience-kicker">{language === "EN" ? "MAKE THE MOST OF YOUR DAY" : "MACH MEHR AUS DEINEM TAG"}</span><h2>{language === "EN" ? "Your next weather moment starts here." : "Dein nächster Wetter-Moment beginnt hier."}</h2><p>{language === "EN" ? "Check the forecast, discover a new city or find a soundtrack for the sky." : "Prüfe die Vorhersage, entdecke eine neue Stadt oder finde den passenden Soundtrack zum Himmel."}</p><div className="quick-discover-actions"><button type="button" onClick={() => navigate("weather")}>{language === "EN" ? "7-day forecast" : "7-Tage-Vorhersage"} <span>↗</span></button><button type="button" onClick={() => navigate("cities")}>{language === "EN" ? "Explore cities" : "Städte entdecken"} <span>↗</span></button><button type="button" onClick={() => navigate("music")}>{language === "EN" ? "Weather music" : "Wetter-Musik"} <span>↗</span></button></div></div></section>}
   </main>;
 }
 
