@@ -120,14 +120,14 @@ function MorningConcert({ language }) {
     const now = new Date();
     return now.getHours() >= 7 && now.getHours() < 10;
   });
-  const [isFriday, setIsFriday] = useState(() => new Date().getDay() === 5);
+  const [concertDay, setConcertDay] = useState(() => new Date().getDay());
 
   useEffect(() => {
     const updateLocalTime = () => {
       const now = new Date();
       const visible = now.getHours() >= 7 && now.getHours() < 10;
       setIsMorningWindow(visible);
-      setIsFriday(now.getDay() === 5);
+      setConcertDay(now.getDay());
       if (!visible && audioRef.current && !audioRef.current.paused) {
         audioRef.current.pause();
         setPlaying(false);
@@ -161,15 +161,45 @@ function MorningConcert({ language }) {
   };
   if (!isMorningWindow) return null;
 
-  const song = isFriday ? "/music/My Morning, My Rules_rock_friday.mp3" : "/music/SUNRISE%20ABOVE%20THE%20CLOUDS.mp3";
-  const mascot = isFriday ? "/images/mascot-rock.gif.GIF" : "/images/meteoriff-morning-mascot.gif";
+  const isFriday = concertDay === 5;
+  const isWednesday = concertDay === 3;
+  const song = isFriday
+    ? "/music/My Morning, My Rules_rock_friday.mp3"
+    : isWednesday
+      ? "/music/Jua%20Linawaka_wednesday.mp3.mp3"
+      : "/music/SUNRISE%20ABOVE%20THE%20CLOUDS.mp3";
+  const mascot = isFriday
+    ? "/images/mascot-rock.gif.GIF"
+    : isWednesday
+      ? "/images/Mascot-afrohouse.gif.GIF"
+      : "/images/meteoriff-morning-mascot.gif";
+  const kicker = isFriday
+    ? "🎸 METEORIFF · FRIDAY ROCK LIVE"
+    : isWednesday
+      ? "🌴 METEORIFF · WEDNESDAY AFRO HOUSE LIVE"
+      : "☀️ METEORIFF · " + (language === "EN" ? "MORNING LIVE" : "MORGENKONZERT");
+  const heading = isFriday
+    ? (language === "EN" ? "Friday Rock Morning!" : "Freitag ist Rockmorgen!")
+    : isWednesday
+      ? (language === "EN" ? "Wednesday Afro House Sunrise!" : "Mittwoch im Afro-House-Rhythmus!")
+      : (language === "EN" ? "Good morning, superstar!" : "Guten Morgen, Superstar!");
+  const description = isFriday
+    ? (language === "EN" ? "Wake up, turn it up and start the day with rock." : "Aufwachen, aufdrehen und mit Rock in den Tag starten.")
+    : isWednesday
+      ? (language === "EN" ? "Feel the African rhythm, catch the sunrise and move into your day." : "Spüre den Afro-House-Rhythmus, geniesse den Sonnenaufgang und tanz in deinen Tag.")
+      : (language === "EN" ? "A little song to make your day brighter." : "Ein kleiner Song für einen strahlenden Start in deinen Tag.");
+  const mascotAlt = isFriday
+    ? "METEORIFF Rock-Maskottchen spielt Gitarre"
+    : isWednesday
+      ? "METEORIFF Afro-House-Maskottchen tanzt zur Musik"
+      : "METEORIFF Sonnen-Maskottchen singt und tanzt auf der Bühne";
   return <section className="morning-concert" aria-label={language === "EN" ? "METEORIFF morning concert" : "METEORIFF Morgenkonzert"}>
     <div className="concert-copy">
-      <span className="concert-kicker">{isFriday ? "🎸 METEORIFF · FRIDAY ROCK LIVE" : "☀️ METEORIFF · " + (language === "EN" ? "MORNING LIVE" : "MORGENKONZERT")}</span>
-      <h2>{isFriday ? (language === "EN" ? "Friday Rock Morning!" : "Freitag ist Rockmorgen!") : (language === "EN" ? "Good morning, superstar!" : "Guten Morgen, Superstar!")}</h2>
-      <p>{isFriday ? (language === "EN" ? "Wake up, turn it up and start the day with rock." : "Aufwachen, aufdrehen und mit Rock in den Tag starten.") : (language === "EN" ? "A little song to make your day brighter." : "Ein kleiner Song für einen strahlenden Start in deinen Tag.")}</p>
+      <span className="concert-kicker">{kicker}</span>
+      <h2>{heading}</h2>
+      <p>{description}</p>
       {playing && <div className="concert-mascot-display concert-mascot-enter">
-        <img className="concert-mascot-gif" src={mascot} alt={isFriday ? "METEORIFF Rock-Maskottchen spielt Gitarre" : "METEORIFF Sonnen-Maskottchen singt und tanzt auf der Bühne"} />
+        <img className="concert-mascot-gif" src={mascot} alt={mascotAlt} />
       </div>}
       <button className="concert-play" type="button" onClick={toggle}><span>{playing ? "Ⅱ" : "▶"}</span>{playing ? (language === "EN" ? "Pause concert" : "Konzert pausieren") : (language === "EN" ? "Start the concert" : "Konzert starten")}</button>
       {audioError && <small className="concert-error">{language === "EN" ? "The song could not be played. Please check the audio file." : "Der Song konnte nicht abgespielt werden. Bitte Audiodatei prüfen."}</small>}
