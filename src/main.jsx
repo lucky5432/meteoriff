@@ -112,6 +112,33 @@ const featuredCities = [
   {name:"Rio de Janeiro",country:"Brazil"},{name:"Toronto",country:"Canada"}
 ];
 
+function MorningConcert({ language }) {
+  const audioRef = useRef(null);
+  const [playing, setPlaying] = useState(false);
+  const [audioError, setAudioError] = useState(false);
+  const toggle = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (playing) { audio.pause(); setPlaying(false); return; }
+    try { await audio.play(); setAudioError(false); setPlaying(true); }
+    catch { setAudioError(true); setPlaying(false); }
+  };
+  return <section className="morning-concert" aria-label={language === "EN" ? "METEORIFF morning concert" : "METEORIFF Morgenkonzert"}>
+    <div className="concert-copy">
+      <span className="concert-kicker">☀️ METEORIFF · {language === "EN" ? "MORNING LIVE" : "MORGENKONZERT"}</span>
+      <h2>{language === "EN" ? "Good morning, superstar!" : "Guten Morgen, Superstar!"}</h2>
+      <p>{language === "EN" ? "A little song to make your day brighter." : "Ein kleiner Song für einen strahlenden Start in deinen Tag."}</p>
+      <button className="concert-play" type="button" onClick={toggle}><span>{playing ? "Ⅱ" : "▶"}</span>{playing ? (language === "EN" ? "Pause concert" : "Konzert pausieren") : (language === "EN" ? "Start the concert" : "Konzert starten")}</button>
+      {audioError && <small className="concert-error">{language === "EN" ? "The song file is not connected yet." : "Die Songdatei ist noch nicht eingebunden."}</small>}
+      <audio ref={audioRef} src="/music/good-morning-little.mp3" preload="none" onEnded={() => setPlaying(false)} onError={() => { setAudioError(true); setPlaying(false); }} />
+    </div>
+    <div className={"concert-mascot" + (playing ? " is-singing" : "")} aria-hidden="true">
+      <div className="concert-sun"><i className="concert-eye eye-left"/><i className="concert-eye eye-right"/><i className="concert-mouth"/><b className="concert-blush blush-left"/><b className="concert-blush blush-right"/></div>
+      <div className="concert-headphones"><i/><b/></div><div className="concert-mic">🎤</div><div className="concert-note note-one">♪</div><div className="concert-note note-two">♫</div>
+    </div>
+  </section>;
+}
+
 function FullPage({ route, language, city, setCity, forecast, weatherDays, weatherLoading, weatherError, moodMessages, moodIndex, setMoodIndex, onBack, onSelectCity }) {
   const [selectedTrackId, setSelectedTrackId] = useState(tracks[city.sky]?.id || "sunrise");
   const [chosenMood, setChosenMood] = useState("bright");
@@ -851,6 +878,7 @@ function App() {
         <div className="week-strip"><div className="strip-title">{tr.days}</div>{(weatherDays.length ? weatherDays : tr.weekDays.map((d,i)=>({label:d,max:city.temp+2-i,min:city.temp-5-i,sky:i===2?"rain":i===1?"cloudsun":"sun"}))).map((d,i)=><div className="week-item" key={d.label+i}><small>{d.label}</small>{iconFor(d.sky)}<strong>{d.max}°</strong><span>{d.min}°</span></div>)}</div>
       </div>
     </section>}
+    {route === "home" && <MorningConcert language={language}/>}
     {route === "home" && <section className="should-go-section" aria-labelledby="should-go-title">
       <div className="should-go-heading"><span className="experience-kicker">METEORIFF DAILY DECISION</span><h2 id="should-go-title">{language === "EN" ? "Should I Go Now?" : "Soll ich jetzt los?"}</h2><p>{language === "EN" ? "Find the best weather window for what you want to do." : "Finde das beste Wetter-Zeitfenster für das, was du vorhast."}</p></div>
       <div className="should-go-card">
