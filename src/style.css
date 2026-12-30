@@ -536,3 +536,27 @@ canvas.concert-mascot-gif{object-fit:contain}
 
 /* Daily weather fact and quiz */
 .weather-learning-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}.weather-fact-card,.weather-quiz-card{min-width:0;border:1px solid rgba(151,190,255,.17);border-radius:18px;padding:20px;background:rgba(5,17,37,.38)}.weather-learning-kicker{display:flex;align-items:center;gap:8px;color:#91baff;font-size:11px;font-weight:800;letter-spacing:.12em}.weather-fact-card h3,.weather-quiz-card h3{margin:14px 0 9px;color:#f2f6ff;font-size:19px;line-height:1.35}.weather-fact-card p{margin:0;color:#c0cee3;line-height:1.65;font-size:14px}.weather-learning-day{display:inline-block;margin-top:16px;color:#8ea8cc;font-size:12px}.weather-quiz-options{display:grid;gap:8px;margin-top:14px}.weather-quiz-options button,.weather-quiz-reset{border:1px solid rgba(151,190,255,.22);border-radius:11px;padding:10px 12px;background:rgba(94,145,220,.1);color:#eaf2ff;text-align:left;font:inherit;font-size:14px;cursor:pointer}.weather-quiz-options button:disabled{opacity:.9;cursor:default}.weather-quiz-options button.is-correct{border-color:#53c994;background:rgba(39,174,112,.17)}.weather-quiz-options button.is-wrong{border-color:#ef8c8c;background:rgba(210,75,75,.14)}.weather-quiz-feedback{margin:12px 0 0;font-size:13px;line-height:1.5}.weather-quiz-feedback.is-correct{color:#78e0ad}.weather-quiz-feedback.is-wrong{color:#ffaaaa}.weather-quiz-reset{margin-top:12px;padding:7px 10px;font-size:12px;color:#b8d3ff}.weather-quiz-reset:hover{background:rgba(94,145,220,.2)}@media(max-width:680px){.weather-learning-grid{grid-template-columns:1fr;gap:10px}.weather-fact-card,.weather-quiz-card{padding:17px}.weather-fact-card h3,.weather-quiz-card h3{font-size:17px}}
+
+
+/* METEORIFF mystery envelope */
+.mystery-section{position:relative;isolation:isolate;overflow:hidden;max-width:1120px;margin:34px auto 42px;padding:54px 24px 48px;text-align:center;border:1px solid rgba(255,213,145,.2);border-radius:30px;background:radial-gradient(ellipse at 50% 78%,rgba(185,130,65,.16),transparent 42%),linear-gradient(145deg,#0b1d38,#122b4a 58%,#0b1a32);box-shadow:0 22px 65px rgba(0,0,0,.2)}
+.mystery-heading h2{margin:12px 0 8px;color:#fff4dc;font:700 clamp(27px,4vw,42px)/1.1 'Space Grotesk';letter-spacing:-1px}
+.mystery-heading p{margin:0;color:#b8c8dc;font-size:13px}
+.mystery-envelope-button{position:relative;display:block;width:min(390px,84vw);height:260px;margin:28px auto 0;padding:0;border:0;background:transparent;cursor:pointer;perspective:900px;isolation:isolate}
+.mystery-envelope-image{position:absolute;z-index:3;left:0;top:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 22px 24px rgba(0,0,0,.4));transform-origin:50% 58%;transition:transform .9s cubic-bezier(.2,.8,.2,1),filter .8s}
+.mystery-glow{position:absolute;z-index:0;left:14%;right:14%;bottom:4%;height:54%;border-radius:50%;background:rgba(255,197,105,.18);filter:blur(36px);opacity:.45;transition:opacity .8s,transform .8s}
+.mystery-paper{position:absolute;z-index:2;left:15%;right:15%;top:21%;height:68%;padding:22px 20px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border:1px solid rgba(205,169,112,.7);border-radius:8px 8px 4px 4px;background:linear-gradient(145deg,#fffdf5,#f1e5ca);color:#26344b;box-shadow:0 8px 22px rgba(0,0,0,.2);transform:translateY(72px) scale(.82);opacity:0;transition:transform .85s cubic-bezier(.18,.8,.2,1),opacity .45s ease;transition-delay:0s}
+.mystery-paper-kicker{font-size:8px;font-weight:900;letter-spacing:2px;color:#a17b43}
+.mystery-paper strong{font:600 clamp(13px,2vw,17px)/1.45 'DM Sans';max-width:270px}
+.mystery-paper-sign{font:700 10px 'Space Grotesk';letter-spacing:1px;color:#a17b43}
+.mystery-seal{position:absolute;z-index:4;left:50%;top:53%;display:grid;place-items:center;width:42px;height:42px;margin:-21px;border:2px solid rgba(255,236,184,.8);border-radius:50%;background:radial-gradient(circle at 35% 30%,#f7d99a,#a66a2c 75%);color:#fff4d6;font-size:18px;box-shadow:0 3px 12px rgba(0,0,0,.3);transition:transform .55s,opacity .35s}
+.mystery-envelope-button:hover .mystery-envelope-image{transform:translateY(-5px) rotate(-1deg)}
+.mystery-section.is-open .mystery-paper{z-index:4;opacity:1;transform:translateY(-48px) scale(1);transition-delay:.2s}
+.mystery-section.is-open .mystery-envelope-image{transform:translateY(30px) scale(.98);filter:drop-shadow(0 24px 28px rgba(0,0,0,.32))}
+.mystery-section.is-open .mystery-seal{opacity:0;transform:translateY(28px) scale(.4) rotate(35deg)}
+.mystery-section.is-open .mystery-glow{opacity:1;transform:scale(1.35)}
+.mystery-hint{margin:6px 0 0;color:#d2b98f;font-size:11px;letter-spacing:.3px}
+.mystery-share{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:11px 17px;border:1px solid rgba(255,218,159,.45);border-radius:24px;background:rgba(255,213,145,.12);color:#ffe6bd;font-size:12px;font-weight:700;cursor:pointer}
+.mystery-share:hover{background:rgba(255,213,145,.22)}
+@media(max-width:680px){.mystery-section{margin:24px 12px 32px;padding:38px 14px 34px;border-radius:22px}.mystery-envelope-button{height:220px;width:min(340px,92vw);margin-top:18px}.mystery-paper{left:13%;right:13%;top:17%;height:70%;padding:15px}.mystery-section.is-open .mystery-paper{transform:translateY(-42px) scale(1)}}
+@media(prefers-reduced-motion:reduce){.mystery-envelope-image,.mystery-paper,.mystery-seal,.mystery-glow{transition:none!important}}
