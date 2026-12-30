@@ -117,15 +117,17 @@ function MorningConcert({ language }) {
   const [playing, setPlaying] = useState(false);
   const [audioError, setAudioError] = useState(false);
   const [isMorningWindow, setIsMorningWindow] = useState(() => {
-    const hour = new Date().getHours();
-    return hour >= 7 && hour < 10;
+    const now = new Date();
+    return now.getHours() >= 7 && now.getHours() < 10;
   });
+  const [isFriday, setIsFriday] = useState(() => new Date().getDay() === 5);
 
   useEffect(() => {
     const updateLocalTime = () => {
-      const hour = new Date().getHours();
-      const visible = hour >= 7 && hour < 10;
+      const now = new Date();
+      const visible = now.getHours() >= 7 && now.getHours() < 10;
       setIsMorningWindow(visible);
+      setIsFriday(now.getDay() === 5);
       if (!visible && audioRef.current && !audioRef.current.paused) {
         audioRef.current.pause();
         setPlaying(false);
@@ -159,21 +161,22 @@ function MorningConcert({ language }) {
   };
   if (!isMorningWindow) return null;
 
+  const song = isFriday ? "/music/My Morning, My Rules_rock_friday.mp3" : "/music/Good Morning, Little.mp3";
+  const mascot = isFriday ? "/images/mascot-rock.gif.GIF" : "/images/meteoriff-morning-mascot.gif";
   return <section className="morning-concert" aria-label={language === "EN" ? "METEORIFF morning concert" : "METEORIFF Morgenkonzert"}>
     <div className="concert-copy">
-      <span className="concert-kicker">☀️ METEORIFF · {language === "EN" ? "MORNING LIVE" : "MORGENKONZERT"}</span>
-      <h2>{language === "EN" ? "Good morning, superstar!" : "Guten Morgen, Superstar!"}</h2>
-      <p>{language === "EN" ? "A little song to make your day brighter." : "Ein kleiner Song für einen strahlenden Start in deinen Tag."}</p>
+      <span className="concert-kicker">{isFriday ? "🎸 METEORIFF · FRIDAY ROCK LIVE" : "☀️ METEORIFF · " + (language === "EN" ? "MORNING LIVE" : "MORGENKONZERT")}</span>
+      <h2>{isFriday ? (language === "EN" ? "Friday Rock Morning!" : "Freitag ist Rockmorgen!") : (language === "EN" ? "Good morning, superstar!" : "Guten Morgen, Superstar!")}</h2>
+      <p>{isFriday ? (language === "EN" ? "Wake up, turn it up and start the day with rock." : "Aufwachen, aufdrehen und mit Rock in den Tag starten.") : (language === "EN" ? "A little song to make your day brighter." : "Ein kleiner Song für einen strahlenden Start in deinen Tag.")}</p>
       {playing && <div className="concert-mascot-display concert-mascot-enter">
-        <img className="concert-mascot-gif" src="/images/meteoriff-morning-mascot.gif" alt="METEORIFF Sonnen-Maskottchen singt und tanzt auf der Bühne" />
+        <img className="concert-mascot-gif" src={mascot} alt={isFriday ? "METEORIFF Rock-Maskottchen spielt Gitarre" : "METEORIFF Sonnen-Maskottchen singt und tanzt auf der Bühne"} />
       </div>}
       <button className="concert-play" type="button" onClick={toggle}><span>{playing ? "Ⅱ" : "▶"}</span>{playing ? (language === "EN" ? "Pause concert" : "Konzert pausieren") : (language === "EN" ? "Start the concert" : "Konzert starten")}</button>
       {audioError && <small className="concert-error">{language === "EN" ? "The song could not be played. Please check the audio file." : "Der Song konnte nicht abgespielt werden. Bitte Audiodatei prüfen."}</small>}
-      <audio ref={audioRef} src="/music/Good Morning, Little.mp3" preload="metadata" onEnded={stopConcert} onError={() => { setAudioError(true); stopConcert(); }} />
+      <audio key={song} ref={audioRef} src={song} preload="metadata" onEnded={stopConcert} onError={() => { setAudioError(true); stopConcert(); }} />
     </div>
   </section>;
 }
-
 function FullPage({ route, language, city, setCity, forecast, weatherDays, weatherLoading, weatherError, moodMessages, moodIndex, setMoodIndex, onBack, onSelectCity }) {
   const [selectedTrackId, setSelectedTrackId] = useState(tracks[city.sky]?.id || "sunrise");
   const [chosenMood, setChosenMood] = useState("bright");
