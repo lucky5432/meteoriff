@@ -496,3 +496,10 @@ footer{display:flex;justify-content:space-between;gap:15px;padding:19px 5%;color
 .concert-mascot-placeholder{font-size:92px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.2))}
 .concert-stage.is-singing{animation:none}
 @media(max-width:650px){.concert-stage{flex:0 0 118px;height:185px;overflow:visible}.concert-mascot-gif{width:190px;max-width:none;max-height:185px;border-radius:12px}.concert-mascot-placeholder{font-size:58px}}
+
+
+/* Morning concert mascot GIF: visible above the start button */
+.concert-mascot-display{display:flex;align-items:center;justify-content:flex-start;width:100%;height:clamp(170px,24vw,245px);margin:10px 0 2px;overflow:hidden}
+.concert-mascot-gif{display:block;width:min(100%,300px);height:100%;object-fit:contain;object-position:left center;border-radius:16px;filter:drop-shadow(0 12px 22px rgba(0,0,0,.22))}
+.concert-play{position:relative;z-index:3}
+@media(max-width:650px){.concert-mascot-display{height:190px;margin:6px 0 0}.concert-mascot-gif{width:min(100%,260px);object-position:left center}}
