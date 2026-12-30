@@ -114,13 +114,50 @@ const featuredCities = [
 
 function MorningConcert({ language }) {
   const audioRef = useRef(null);
+  const audioContextRef = useRef(null);
+  const analyserRef = useRef(null);
+  const frameRef = useRef(0);
   const [playing, setPlaying] = useState(false);
   const [audioError, setAudioError] = useState(false);
+  const [mouthLevel, setMouthLevel] = useState(0);
+  useEffect(() => () => {
+    if (frameRef.current) cancelAnimationFrame(frameRef.current);
+    if (audioContextRef.current && audioContextRef.current.state !== "closed") audioContextRef.current.close();
+  }, []);
+  const startMeter = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    if (!audioContextRef.current) {
+      const ctx = new AudioContextClass();
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      const source = ctx.createMediaElementSource(audio);
+      source.connect(analyser);
+      analyser.connect(ctx.destination);
+      audioContextRef.current = ctx;
+      analyserRef.current = analyser;
+    }
+    await audioContextRef.current.resume();
+    const data = new Uint8Array(analyserRef.current.frequencyBinCount);
+    const sample = () => {
+      if (!audioRef.current || audioRef.current.paused) { setMouthLevel(0); return; }
+      analyserRef.current.getByteTimeDomainData(data);
+      let energy = 0;
+      for (let i = 0; i < data.length; i++) { const v = (data[i] - 128) / 128; energy += v * v; }
+      const level = Math.min(1, Math.sqrt(energy / data.length) * 5.5);
+      setMouthLevel(level);
+      frameRef.current = requestAnimationFrame(sample);
+    };
+    if (frameRef.current) cancelAnimationFrame(frameRef.current);
+    frameRef.current = requestAnimationFrame(sample);
+  };
   const toggle = async () => {
     const audio = audioRef.current;
     if (!audio) return;
-    if (playing) { audio.pause(); setPlaying(false); return; }
-    try { await audio.play(); setAudioError(false); setPlaying(true); }
+    if (playing) { audio.pause(); setPlaying(false); setMouthLevel(0); return; }
+    try { await startMeter(); await audio.play(); setAudioError(false); setPlaying(true); }
     catch { setAudioError(true); setPlaying(false); }
   };
   return <section className="morning-concert" aria-label={language === "EN" ? "METEORIFF morning concert" : "METEORIFF Morgenkonzert"}>
@@ -130,9 +167,9 @@ function MorningConcert({ language }) {
       <p>{language === "EN" ? "A little song to make your day brighter." : "Ein kleiner Song für einen strahlenden Start in deinen Tag."}</p>
       <button className="concert-play" type="button" onClick={toggle}><span>{playing ? "Ⅱ" : "▶"}</span>{playing ? (language === "EN" ? "Pause concert" : "Konzert pausieren") : (language === "EN" ? "Start the concert" : "Konzert starten")}</button>
       {audioError && <small className="concert-error">{language === "EN" ? "The song file is not connected yet." : "Die Songdatei ist noch nicht eingebunden."}</small>}
-      <audio ref={audioRef} src="/music/good-morning-little.mp3" preload="none" onEnded={() => setPlaying(false)} onError={() => { setAudioError(true); setPlaying(false); }} />
+      <audio ref={audioRef} src="/music/good-morning-little.mp3" preload="none" onEnded={() => { setPlaying(false); setMouthLevel(0); }} onError={() => { setAudioError(true); setPlaying(false); setMouthLevel(0); }} />
     </div>
-    <div className={"concert-mascot" + (playing ? " is-singing" : "")} aria-hidden="true">
+    <div className={"concert-mascot" + (playing ? " is-singing" : "")} style={{"--mouth-level": mouthLevel}} aria-hidden="true">
       <div className="concert-sun"><i className="concert-eye eye-left"/><i className="concert-eye eye-right"/><i className="concert-mouth"/><b className="concert-blush blush-left"/><b className="concert-blush blush-right"/></div>
       <div className="concert-headphones"><i/><b/></div><div className="concert-mic">🎤</div><div className="concert-note note-one">♪</div><div className="concert-note note-two">♫</div>
     </div>
