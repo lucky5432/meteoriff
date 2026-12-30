@@ -167,7 +167,7 @@ function MorningConcert({ language }) {
       <p>{language === "EN" ? "A little song to make your day brighter." : "Ein kleiner Song für einen strahlenden Start in deinen Tag."}</p>
       <button className="concert-play" type="button" onClick={toggle}><span>{playing ? "Ⅱ" : "▶"}</span>{playing ? (language === "EN" ? "Pause concert" : "Konzert pausieren") : (language === "EN" ? "Start the concert" : "Konzert starten")}</button>
       {audioError && <small className="concert-error">{language === "EN" ? "The song file is not connected yet." : "Die Songdatei ist noch nicht eingebunden."}</small>}
-      <audio ref={audioRef} src="/music/Good%20Morning%2C%20Little.mp3" preload="none" onEnded={() => { setPlaying(false); setMouthLevel(0); }} onError={() => { setAudioError(true); setPlaying(false); setMouthLevel(0); }} />
+      <audio ref={audioRef} src="/music/Good Morning, Little.mp3" preload="none" onEnded={() => { setPlaying(false); setMouthLevel(0); }} onError={() => { setAudioError(true); setPlaying(false); setMouthLevel(0); }} />
     </div>
     <div className={"concert-mascot" + (playing ? " is-singing" : "")} style={{"--mouth-level": mouthLevel}} aria-hidden="true">
       <div className="concert-sun"><i className="concert-eye eye-left"/><i className="concert-eye eye-right"/><i className="concert-mouth"/><b className="concert-blush blush-left"/><b className="concert-blush blush-right"/></div>
