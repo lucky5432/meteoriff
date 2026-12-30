@@ -520,14 +520,14 @@ const memeLines = {
  rain:{fun:[["ICH WOLLTE NUR KURZ RAUS.","WETTER: DAS WAR WOHL ZU OPTIMISTISCH. 🌧️","UMBRELLA? TOO LATE."],["REGEN?","MEIN HAAR HAT SCHON GEKÜNDIGT. ☔","FREE SHOWER TODAY."],["DAS IST KEIN REGEN.","DAS IST EIN HIMMEL-LEAK. 💧","SKY UPDATE FAILED."]],motivation:[["AUCH REGEN HAT EINEN SINN.","WACHSE TROTZDEM WEITER. 🌱","KEEP GROWING."],["GRAUE WOLKEN SIND NICHT DAS ENDE.","DAHINTER WARTET LICHT. 🌈","THE SUN WILL RETURN."],["JEDER STURM ZIEHT WEITER.","BLEIB IN BEWEGUNG. 💙","YOU'VE GOT THIS."]]},
  cloud:{fun:[["HIMMEL IM LADEBILDSCHIRM.","SONNE KOMMT… VIELLEICHT. ☁️","PLEASE WAIT…"],["ICH BIN NICHT UNENTSCHLOSSEN.","ICH BIN TEILWEISE BEWÖLKT. 😅","PARTLY CLOUDY MOOD."],["50 % SONNE, 50 % WOLKE.","100 % GRUND FÜR KAFFEE. ☕","COFFEE FIRST."]],motivation:[["AUCH HINTER WOLKEN","BLEIBT DEIN LICHT. 🌤️","YOUR LIGHT IS STILL THERE."],["NICHT ALLES IST SOFORT SICHTBAR.","BLEIB DRAN. 💫","KEEP BELIEVING."],["EIN SCHRITT REICHT.","DU MUSST NICHT ALLES HEUTE SCHAFFEN. 💙","ONE STEP AT A TIME."]]},
  snow:{fun:[["ICH BIN NICHT LANGSAM.","ICH BIN IM SCHNEE-SPARMODUS. ❄️","WINTER MODE."],["DRAUSSEN EISZEIT.","DRINNEN DECKEN-MEETING. 🧣","STAY COSY."],["SCHNEE IST ROMANTISCH.","BIS MAN PARKEN MUSS. 🚗","SNOW PROBLEMS."]],motivation:[["AUCH IM WINTER WÄCHST ETWAS.","VERTRAUE DEINEM TEMPO. ❄️","TRUST YOUR PACE."],["KALTE TAGE, STARKER GEIST.","DU SCHAFFST DAS. 💪","YOU'VE GOT THIS."],["SCHRITT FÜR SCHRITT.","AUCH EIN SCHNEEWEG FÜHRT ANS ZIEL. 🥾","KEEP GOING."]]}}
-function DailyWeatherMeme({city,language}) {
- const day=Math.floor(Date.now()/86400000), type=day%2===0?"fun":"motivation", sky=memeLines[city.sky]?city.sky:"cloud", pool=memeLines[sky][type], item=pool[Math.floor(day/2)%pool.length];
- const share=async()=>{const text="METEORIFF · "+item[0]+" "+item[1];try{if(navigator.share)await navigator.share({title:"METEORIFF Weather Meme",text,url:location.href});else await navigator.clipboard.writeText(text+" "+location.href)}catch{}};
+function DailyWeatherMoment({city,language}) {
+ const day=Math.floor(Date.now()/86400000), type="fun", sky=memeLines[city.sky]?city.sky:"cloud", pool=memeLines[sky].fun, item=pool[day%pool.length];
+ const share=async()=>{const text="METEORIFF · "+item[0]+" "+item[1];try{if(navigator.share)await navigator.share({title:"METEORIFF · Weather Moment",text,url:location.href});else await navigator.clipboard.writeText(text+" "+location.href)}catch{}};
  const character=sky==="rain"?"☔":sky==="snow"?"❄️":sky==="cloud"?"☁️":"☀️";
- return <section className={"daily-meme daily-meme-"+sky} aria-label="METEORIFF daily weather meme">
-  <div className="daily-meme-copy"><span className="daily-meme-kicker"><Sparkles size={13}/> METEORIFF · {language==="EN"?"TODAY'S WEATHER MEME":"DAS WETTER-MEME DES TAGES"}</span><span className="daily-meme-type">{type==="fun"?(language==="EN"?"A LITTLE WEATHER HUMOUR":"EIN BISSCHEN WETTER-HUMOR"):(language==="EN"?"DAILY MOTIVATION":"DEINE TÄGLICHE PORTION MOTIVATION")}</span><h2>{language==="EN"?item[2]:item[0]}<br/><em>{language==="EN"?item[0]:item[1]}</em></h2><span className="daily-meme-weather">{character} {city.condition||"Weather"} · {city.temp}°C</span><div className="daily-meme-footer"><strong>METEORIFF</strong><span>{language==="EN"?"A LITTLE MAGIC IN EVERY WEATHER":"EIN BISSCHEN MAGIE BEI JEDEM WETTER"}</span></div></div>
+ return <section className={"daily-meme daily-meme-"+sky} aria-label="METEORIFF weather moment">
+  <div className="daily-meme-copy"><span className="daily-meme-kicker"><Sparkles size={13}/> METEORIFF · {language==="EN"?"A LITTLE WEATHER HUMOUR":"WETTER MIT HUMOR"}</span><span className="daily-meme-type">{language==="EN"?"A FUNNY WEATHER MOMENT":"EIN WETTER-SPRUCH ZUM SCHMUNZELN"}</span><h2>{language==="EN"?item[2]:item[0]}<br/><em>{language==="EN"?item[0]:item[1]}</em></h2><span className="daily-meme-weather">{character} {city.condition||"Weather"} · {city.temp}°C</span><div className="daily-meme-footer"><strong>METEORIFF</strong><span>{language==="EN"?"A LITTLE MAGIC IN EVERY WEATHER":"EIN BISSCHEN MAGIE BEI JEDEM WETTER"}</span></div></div>
   <div className="daily-meme-character" aria-hidden="true"><span>{character}</span><i>{sky==="rain"?"💧":sky==="snow"?"✨":sky==="cloud"?"🌤️":"😎"}</i></div>
-  <button className="daily-meme-share" type="button" onClick={share}><Share2 size={15}/>{language==="EN"?"Share meme":"Meme teilen"}</button>
+  <button className="daily-meme-share" type="button" onClick={share}><Share2 size={15}/>{language==="EN"?"Share this moment":"Spruch teilen"}</button>
  </section>;
 }
 
@@ -924,7 +924,7 @@ function App() {
         <div className="should-go-footnote">{language==="EN"?"Based on the hourly forecast for ":"Basierend auf der Stundenprognose für "}{city.name}. {language==="EN"?"Forecasts can change; this is a guide, not a guarantee.":"Vorhersagen können sich ändern – dies ist eine Orientierung, keine Garantie."}</div>
       </div>
     </section>}
-    {route === "home" && <DailyWeatherMeme city={city} language={language}/>}
+    {route === "home" && <DailyWeatherMoment city={city} language={language}/>}
     {route === "home" && <section className="home-experiences-section" aria-label={language === "EN" ? "Explore METEORIFF" : "METEORIFF entdecken"}>
       <div className="hero-experiences">
         <button className="experience-card experience-sound" onClick={()=>navigate("music")} style={{"--experience-cover":`url("${track.cover}")`}}>
