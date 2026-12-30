@@ -519,3 +519,12 @@ canvas.concert-mascot-gif{object-fit:contain}
 .concert-mascot-display .concert-mascot-gif.is-hidden{display:none!important}
 .concert-mascot-source{display:none!important}
 @media(max-width:650px){.concert-mascot-display .concert-mascot-gif{width:min(100%,260px)}}
+
+
+/* Simple concert reveal: mascot only exists while the song is playing */
+.concert-mascot-display{display:flex;align-items:center;justify-content:flex-start;width:100%;height:clamp(170px,24vw,245px);margin:12px 0 8px;overflow:hidden}
+.concert-mascot-display .concert-mascot-gif{display:block;width:min(100%,320px);height:100%;object-fit:contain;object-position:left center;border-radius:16px}
+.concert-mascot-enter{animation:concertMascotEnter .65s cubic-bezier(.2,.8,.2,1) both}
+@keyframes concertMascotEnter{0%{opacity:0;transform:translateY(22px) scale(.88)}70%{opacity:1;transform:translateY(-3px) scale(1.02)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:650px){.concert-mascot-display{height:190px;margin:10px 0 6px}.concert-mascot-display .concert-mascot-gif{width:min(100%,270px)}}
+@media(prefers-reduced-motion:reduce){.concert-mascot-enter{animation:none}}
