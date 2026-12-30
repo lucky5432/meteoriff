@@ -161,7 +161,7 @@ function MorningConcert({ language }) {
   };
   if (!isMorningWindow) return null;
 
-  const song = isFriday ? "/music/My Morning, My Rules_rock_friday.mp3" : "/music/Good Morning, Little.mp3";
+  const song = isFriday ? "/music/My Morning, My Rules_rock_friday.mp3" : "/music/SUNRISE%20ABOVE%20THE%20CLOUDS.mp3";
   const mascot = isFriday ? "/images/mascot-rock.gif.GIF" : "/images/meteoriff-morning-mascot.gif";
   return <section className="morning-concert" aria-label={language === "EN" ? "METEORIFF morning concert" : "METEORIFF Morgenkonzert"}>
     <div className="concert-copy">
