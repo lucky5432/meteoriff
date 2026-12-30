@@ -568,6 +568,45 @@ function DailyWeatherMoment({city,language}) {
  </section>;
 }
 
+
+const mysteryNotes = [
+  { de: "Heute musst du nicht alles schaffen. Ein kleiner Schritt reicht. ✨", en: "You don't have to do everything today. One small step is enough. ✨" },
+  { de: "Vielleicht wartet heute ein schöner Moment genau dort, wo du ihn nicht erwartest. 💛", en: "A beautiful moment may be waiting exactly where you least expect it. 💛" },
+  { de: "Atme tief durch. Du bist weiter gekommen, als du manchmal glaubst. 🌙", en: "Take a deep breath. You've come further than you sometimes realise. 🌙" },
+  { de: "Kleine Dinge können grosse Tage machen. Halte die Augen offen. 🌤️", en: "Little things can make a great day. Keep your eyes open. 🌤️" },
+  { de: "Deine Geschichte ist noch lange nicht fertig. Heute kommt eine neue Zeile dazu. ✍️", en: "Your story is far from finished. Today adds a new line. ✍️" },
+  { de: "Du darfst langsam gehen. Hauptsache, du gehst deinen Weg. 💫", en: "It's okay to move slowly. What matters is that you follow your own path. 💫" },
+  { de: "Ein Lächeln steht dir. Trag es heute ruhig etwas länger. 😊", en: "A smile suits you. Feel free to wear it a little longer today. 😊" }
+];
+
+function MysteryEnvelope({ language }) {
+  const [opened, setOpened] = useState(false);
+  const en = language === "EN";
+  const note = mysteryNotes[Math.floor(Date.now() / 86400000) % mysteryNotes.length];
+  const message = en ? note.en : note.de;
+  const shareNote = async () => {
+    const text = "METEORIFF · " + message;
+    try {
+      if (navigator.share) await navigator.share({ title: "A little message for you · METEORIFF", text, url: location.href });
+      else { await navigator.clipboard.writeText(text + " " + location.href); }
+    } catch {}
+  };
+  return <section className={"mystery-section" + (opened ? " is-open" : "")} aria-label="METEORIFF mystery message">
+    <div className="mystery-heading"><span className="experience-kicker">✦ METEORIFF · A LITTLE MOMENT FOR YOU</span>
+      <h2>{en ? "A little message for you" : "Eine kleine Botschaft für dich"}</h2>
+      <p>{en ? "Some words can make a moment feel special." : "Manchmal können ein paar Worte einen Moment besonders machen."}</p>
+    </div>
+    <button type="button" className="mystery-envelope-button" onClick={() => setOpened(value => !value)} aria-expanded={opened}>
+      <span className="mystery-glow"/>
+      <span className="mystery-paper"><span className="mystery-paper-kicker">A NOTE FOR YOU</span><strong>{message}</strong><span className="mystery-paper-sign">— METEORIFF ✦</span></span>
+      <img className="mystery-envelope-image" src="/images/mystery-envelope.png.PNG" alt={en ? "A sealed mystery envelope" : "Ein versiegelter geheimnisvoller Briefumschlag"} />
+      <span className="mystery-seal" aria-hidden="true">✦</span>
+    </button>
+    <p className="mystery-hint">{opened ? (en ? "Your little message is waiting above." : "Deine kleine Botschaft wartet oben auf dich.") : (en ? "Tap the envelope to open your message" : "Tippe auf den Umschlag, um deine Botschaft zu öffnen")}</p>
+    {opened && <button type="button" className="mystery-share" onClick={shareNote}><Share2 size={16}/>{en ? "Share this message" : "Botschaft teilen"}</button>}
+  </section>;
+}
+
 function App() {
   const [city, setCity] = useState(cities[0]);
   const [query, setQuery] = useState("");
@@ -962,6 +1001,7 @@ function App() {
       </div>
     </section>}
     {route === "home" && <DailyWeatherMoment city={city} language={language}/>}
+    {route === "home" && <MysteryEnvelope language={language}/>}
     {route === "home" && <section className="home-experiences-section" aria-label={language === "EN" ? "Explore METEORIFF" : "METEORIFF entdecken"}>
       <div className="hero-experiences">
         <button className="experience-card experience-sound" onClick={()=>navigate("music")} style={{"--experience-cover":`url("${track.cover}")`}}>
