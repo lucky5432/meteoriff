@@ -564,3 +564,15 @@ canvas.concert-mascot-gif{object-fit:contain}
 .topbar nav .blog-nav-link{border:1px solid rgba(102,187,255,.28);background:rgba(12,35,69,.45);border-radius:30px;padding:11px 14px;color:#c4d3eb;font-weight:700;font-size:13px;text-decoration:none;display:flex;align-items:center}
 .topbar nav .blog-nav-link:hover{background:linear-gradient(120deg,rgba(49,142,255,.3),rgba(76,93,201,.16));border-color:rgba(102,187,255,.5);color:#fff}
 @media(max-width:900px){.topbar nav .blog-nav-link{padding:9px 11px;font-size:12px}}
+
+
+/* Mobile navigation: keep every destination, including Blog, reachable without clipping */
+@media(max-width:680px){
+  .topbar{min-width:0;}
+  .topbar nav{width:100%;min-width:0;justify-content:flex-start;gap:6px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 0 5px;}
+  .topbar nav::-webkit-scrollbar{display:none;}
+  .topbar nav button,.topbar nav .blog-nav-link{flex:0 0 auto;}
+  .topbar nav button{gap:6px;padding:9px 11px;}
+  .topbar nav button span{display:inline;font-size:11px;}
+  .topbar nav .blog-nav-link{padding:9px 13px;font-size:11px;}
+}
