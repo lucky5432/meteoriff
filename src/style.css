@@ -444,3 +444,47 @@ footer{display:flex;justify-content:space-between;gap:15px;padding:19px 5%;color
 .concert-mascot{position:relative;flex:0 0 220px;height:210px;display:grid;place-items:center;animation:concertBob 3.2s ease-in-out infinite}.concert-sun{position:absolute;width:142px;height:142px;border-radius:50%;background:radial-gradient(circle at 34% 27%,#fff2a8 0,#ffc83f 54%,#f49a22 100%);box-shadow:0 0 38px rgba(255,203,83,.32),inset -9px -12px 18px rgba(198,105,20,.16)}.concert-sun:before{content:"";position:absolute;inset:-18px;border:9px dotted #ffc94e;border-radius:50%;animation:concertSpin 22s linear infinite}.concert-eye{position:absolute;top:57px;width:11px;height:16px;border-radius:50%;background:#26344b}.concert-eye.eye-left{left:43px}.concert-eye.eye-right{right:43px}.concert-mouth{position:absolute;left:61px;top:86px;width:22px;height:17px;border-radius:45%;background:#6c2d27;box-shadow:inset 0 4px 0 rgba(255,255,255,.14)}.concert-blush{position:absolute;top:88px;width:20px;height:10px;border-radius:50%;background:rgba(239,100,88,.55);filter:blur(3px)}.concert-blush.blush-left{left:18px}.concert-blush.blush-right{right:18px}.concert-headphones{position:absolute;top:19px;width:158px;height:145px;border:10px solid #182a45;border-bottom-color:transparent;border-radius:85px 85px 0 0;transform:rotate(-8deg);pointer-events:none}.concert-headphones i,.concert-headphones b{position:absolute;top:59px;width:24px;height:43px;border:3px solid #182a45;border-radius:10px;background:linear-gradient(90deg,#18365c,#65c9ff,#18365c)}.concert-headphones i{left:-13px}.concert-headphones b{right:-13px}.concert-mic{position:absolute;right:7px;bottom:37px;font-size:44px;transform:rotate(-13deg)}.concert-note{position:absolute;color:#ffe49b;font-size:31px;font-weight:900;text-shadow:0 0 15px rgba(255,222,145,.6)}.concert-note.note-one{right:5px;top:20px}.concert-note.note-two{left:4px;top:52px}.concert-mascot.is-singing{animation:concertBob .55s ease-in-out infinite}.concert-mascot.is-singing .concert-mouth{animation:none;transform:scaleY(calc(.3 + var(--mouth-level,0) * 1.2));transform-origin:center;transition:transform 55ms linear}.concert-mascot.is-singing .concert-note{animation:concertNote .8s ease-in-out infinite alternate}.concert-mascot.is-singing .concert-note.note-two{animation-delay:.3s}
 @keyframes concertBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}@keyframes concertSpin{to{transform:rotate(360deg)}}@keyframes concertMouth{from{height:7px;width:15px;border-radius:50%}to{height:25px;width:23px;border-radius:45%}}@keyframes concertNote{from{transform:translateY(7px) rotate(-12deg);opacity:.55}to{transform:translateY(-10px) rotate(12deg);opacity:1}}
 @media(max-width:650px){.morning-concert{width:calc(100% - 24px);min-height:235px;margin:20px auto 8px;padding:24px 20px;gap:4px}.concert-copy{max-width:68%}.concert-copy h2{font-size:27px}.concert-copy p{font-size:12px;line-height:1.5}.concert-mascot{flex-basis:112px;height:160px;transform:scale(.76);transform-origin:center right;margin-right:-12px}.concert-mascot.is-singing{transform:scale(.76)}.concert-play{margin-top:17px;padding:11px 13px;font-size:11px}}
+
+
+/* Morning concert stage: full character silhouette and performance motion */
+.morning-concert{min-height:310px}
+.concert-stage{position:relative;isolation:isolate;flex:0 0 330px;height:270px;display:flex;align-items:center;justify-content:center;transform-origin:50% 75%}
+.concert-stage:before{content:"";position:absolute;z-index:-2;left:7%;right:4%;bottom:9px;height:48px;border-radius:50%;background:radial-gradient(ellipse,rgba(77,174,255,.34),rgba(20,38,79,.05) 68%);filter:blur(8px)}
+.concert-sun{z-index:2;top:20px;left:89px;width:145px;height:145px}
+.concert-sun:before{inset:-17px;border:9px solid transparent;border-top-color:#ffd05c;border-left-color:#ffd05c;border-right-color:#ffad48}
+.concert-eye{z-index:3;top:56px}
+.concert-eye.eye-left{left:42px}.concert-eye.eye-right{right:42px}
+.concert-mouth{z-index:3;left:59px;top:87px;width:27px;height:12px;border-radius:50%;background:#632b2b;box-shadow:inset 0 3px 0 rgba(255,255,255,.2);transition:all 70ms linear}
+.concert-mouth.viseme-closed{height:4px;width:18px;left:64px;top:94px;border-radius:0 0 50% 50%}
+.concert-mouth.viseme-small{height:9px;width:14px;left:66px;top:91px;border-radius:50%}
+.concert-mouth.viseme-open{height:21px;width:24px;left:61px;top:84px;border-radius:45% 45% 55% 55%}
+.concert-mouth.viseme-round{height:19px;width:17px;left:65px;top:85px;border-radius:50%}
+.concert-mouth.viseme-wide{height:13px;width:31px;left:58px;top:88px;border-radius:45%}
+.concert-shades{position:absolute;z-index:5;left:29px;top:47px;width:87px;height:24px;border-top:5px solid #26364e;border-radius:50%;opacity:.9}
+.concert-shades:before,.concert-shades:after{content:"";position:absolute;top:0;width:35px;height:18px;border:3px solid #26364e;border-radius:8px 8px 12px 12px;background:rgba(45,93,139,.24)}
+.concert-shades:before{left:0}.concert-shades:after{right:0}
+.concert-headphones{z-index:6;top:10px;left:81px;width:164px;height:153px}
+.concert-hoodie{position:absolute;z-index:1;left:96px;top:150px;width:132px;height:83px;border-radius:40px 40px 22px 22px;background:linear-gradient(130deg,#a9b6c7,#52647e 58%,#263b59);border:2px solid rgba(223,238,255,.55);box-shadow:inset -8px -7px 12px rgba(10,24,44,.25)}
+.concert-hoodie:before{content:"";position:absolute;left:37px;top:-9px;width:55px;height:33px;border:7px solid #6f8199;border-bottom:0;border-radius:30px 30px 0 0}
+.concert-hoodie span{position:absolute;left:0;right:0;top:42px;text-align:center;color:#edf6ff;font-size:9px;font-weight:900;letter-spacing:1px}
+.concert-leg{position:absolute;z-index:0;top:221px;width:25px;height:31px;border-radius:0 0 9px 9px;background:linear-gradient(90deg,#283e5d,#536a89)}
+.concert-leg.leg-left{left:132px;transform:rotate(7deg)}.concert-leg.leg-right{left:177px;transform:rotate(-7deg)}
+.concert-shoe{position:absolute;z-index:2;top:245px;width:48px;height:19px;border-radius:18px 20px 8px 8px;background:linear-gradient(180deg,#55c7ff,#1676c4);border-bottom:4px solid #e9f6ff}
+.concert-shoe.shoe-left{left:112px;transform:rotate(-7deg)}.concert-shoe.shoe-right{left:175px;transform:rotate(7deg)}
+.concert-mic-stand{position:absolute;z-index:7;right:13px;top:93px;width:7px;height:150px;border-radius:5px;background:linear-gradient(90deg,#b5c5d8,#536b88,#e5f0ff);box-shadow:0 0 12px rgba(149,208,255,.25)}
+.concert-mic-stand:before{content:"";position:absolute;left:-13px;top:-5px;width:31px;height:16px;border-radius:9px;background:linear-gradient(90deg,#182b47,#d5e2f1,#243b5c);transform:rotate(-18deg)}
+.concert-mic-stand i{position:absolute;bottom:-5px;left:-27px;width:60px;height:7px;border-radius:50%;background:#8098b5}
+.concert-mic-stand b{position:absolute;left:-2px;top:5px;width:3px;height:38px;background:#c7d8e9;transform:rotate(-16deg)}
+.concert-note{z-index:8}
+.concert-stage-light{position:absolute;z-index:-1;bottom:22px;width:95px;height:95px;border-radius:50%;filter:blur(22px);opacity:.5}
+.concert-stage-light.light-one{left:10px;background:#26baff}.concert-stage-light.light-two{right:0;background:#ff9d5d}
+.concert-stage.is-singing{animation:concertPerformance .75s ease-in-out infinite}
+.concert-stage.is-singing .concert-hoodie{animation:hoodieBounce .75s ease-in-out infinite}
+.concert-stage.is-singing .concert-leg.leg-left{animation:legDance .75s ease-in-out infinite alternate}
+.concert-stage.is-singing .concert-leg.leg-right{animation:legDance .75s ease-in-out infinite alternate-reverse}
+.concert-stage.is-singing .concert-note{animation:concertNote .7s ease-in-out infinite alternate}
+@keyframes concertPerformance{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1.5deg)}}
+@keyframes hoodieBounce{0%,100%{transform:rotate(0)}50%{transform:rotate(-2deg) translateY(-2px)}}
+@keyframes legDance{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@media(max-width:650px){.morning-concert{min-height:275px}.concert-stage{flex-basis:155px;transform:scale(.62);transform-origin:center right;margin-left:-95px;margin-right:-42px}.concert-stage.is-singing{animation:concertPerformance .75s ease-in-out infinite}}
+@media(prefers-reduced-motion:reduce){.concert-stage,.concert-stage.is-singing,.concert-stage *{animation:none!important;transition:none!important}}
