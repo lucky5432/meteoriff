@@ -118,14 +118,14 @@ function MorningConcert({ language }) {
   const [audioError, setAudioError] = useState(false);
   const [isMorningWindow, setIsMorningWindow] = useState(() => {
     const now = new Date();
-    return now.getHours() >= 7 && now.getHours() < 10;
+    return now.getHours() >= 7 && (now.getHours() < 10 || (now.getHours() === 10 && now.getMinutes() < 40));
   });
   const [concertDay, setConcertDay] = useState(() => new Date().getDay());
 
   useEffect(() => {
     const updateLocalTime = () => {
       const now = new Date();
-      const visible = now.getHours() >= 7 && now.getHours() < 10;
+      const visible = now.getHours() >= 7 && (now.getHours() < 10 || (now.getHours() === 10 && now.getMinutes() < 40));
       setIsMorningWindow(visible);
       setConcertDay(now.getDay());
       if (!visible && audioRef.current && !audioRef.current.paused) {
