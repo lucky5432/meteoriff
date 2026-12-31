@@ -172,7 +172,7 @@ function MorningConcert({ language }) {
         ? "/music/Jua%20Linawaka_wednesday.mp3.mp3"
         : "/music/SUNRISE%20ABOVE%20THE%20CLOUDS.mp3";
   const mascot = isThursday
-    ? "/images/meteoriff-thursday-phonk.gif"
+    ? "/images/meteoriff-morning-mascot.gif"
     : isFriday
       ? "/images/mascot-rock.gif.GIF"
       : isWednesday
