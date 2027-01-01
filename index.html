@@ -14,13 +14,19 @@
     <meta property="og:description" content="Explore live weather, local forecasts, original weather-inspired music and daily mood moments." />
     <meta property="og:url" content="https://meteoriff.pages.dev/en/" />
     <meta name="twitter:card" content="summary_large_image" />
-    <!-- Google Analytics 4 -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-HMXP7KSRRS"></script>
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-HMXP7KSRRS');
+      window.loadMeteoriffAnalytics = function () {
+        if (window.__meteoriffAnalyticsLoaded) return;
+        window.__meteoriffAnalyticsLoaded = true;
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        window.gtag('js', new Date());
+        window.gtag('config', 'G-HMXP7KSRRS');
+        var analyticsScript = document.createElement('script');
+        analyticsScript.async = true;
+        analyticsScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-HMXP7KSRRS';
+        document.head.appendChild(analyticsScript);
+      };
     </script>
     <title>METEORIFF — Live Weather, Music & Daily Mood</title>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"METEORIFF","url":"https://meteoriff.pages.dev/en/","inLanguage":["en","de"],"description":"Live weather, weather-inspired music and daily mood moments."}</script>
