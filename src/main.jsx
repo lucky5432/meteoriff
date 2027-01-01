@@ -126,7 +126,7 @@ function MorningConcert({ language }) {
   useEffect(() => {
     const updateLocalTime = () => {
       const now = new Date();
-      const visible = now.getHours() >= 7 && (now.getHours() < 10 || (now.getHours() === 10 && now.getMinutes() < 40));
+      const visible = now.getHours() >= 7 && now.getHours() < 10;
       setIsMorningWindow(visible);
       setConcertDay(now.getDay());
       if (!visible && audioRef.current && !audioRef.current.paused) {
