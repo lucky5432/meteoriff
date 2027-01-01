@@ -24,6 +24,13 @@ const normalizeCityTimeZone = (name, timeZone) => {
   const normalizedName = String(name || "").trim().normalize("NFC").toLocaleLowerCase("de-CH");
   return normalizedName === "zürich" || normalizedName === "zurich" ? "Europe/Zurich" : (timeZone || "UTC");
 };
+const countryCodes = {"Switzerland":"CH","Schweiz":"CH","United States":"US","United States of America":"US","USA":"US","United Kingdom":"GB","Germany":"DE","Deutschland":"DE","France":"FR","Japan":"JP","Iceland":"IS","Island":"IS","United Arab Emirates":"AE","Singapore":"SG","Australia":"AU","South Africa":"ZA","Brazil":"BR","Canada":"CA","Italy":"IT","Spain":"ES","Austria":"AT","Netherlands":"NL","Belgium":"BE","Portugal":"PT","Ireland":"IE","Norway":"NO","Sweden":"SE","Denmark":"DK","Finland":"FI","Poland":"PL","Türkiye":"TR","Turkey":"TR","India":"IN","China":"CN","South Korea":"KR","New Zealand":"NZ","Mexico":"MX","Argentina":"AR","Egypt":"EG","Saudi Arabia":"SA","Thailand":"TH","Indonesia":"ID","Greece":"GR","Ukraine":"UA","Czechia":"CZ","Czech Republic":"CZ","Romania":"RO","Croatia":"HR","Serbia":"RS","Hungary":"HU","Luxembourg":"LU"};
+const localizeCountry = (country, language) => {
+  if (!country) return "";
+  const code = countryCodes[country] || country;
+  try { return new Intl.DisplayNames([language === "DE" ? "de-CH" : "en"], { type: "region" }).of(code) || country; }
+  catch { return country; }
+};
 
 const tracks = {
   sunny: { id: "sunrise", title: "Sunrise Above the Clouds", subtitle: "SUNRISE · MELODIC HOUSE", file: "/music/SUNRISE%20ABOVE%20THE%20CLOUDS.mp3", cover: "/covers/514CEE7F-20FF-48D0-B3F3-C209027BC8E0.png" },
@@ -428,8 +435,8 @@ function FullPage({ route, language, city, setCity, forecast, weatherDays, weath
     <div className="page-heading"><span className="eyebrow">{en ? "EXPLORE THE WORLD" : "ENTDECKE DIE WELT"}</span><h1>{en ? "Weather in every city." : "Wetter in jeder Stadt."}</h1><p>{en ? "Find a place anywhere on Earth and see its live weather." : "Finde Orte auf der ganzen Welt und entdecke ihr aktuelles Wetter."}</p></div>
     <div className="city-search-large"><Search/><input value={cityQuery} onChange={e=>setCityQuery(e.target.value)} placeholder={en ? "Search a city or country…" : "Stadt oder Land suchen…"} />{citySearching && <span className="search-spinner">{en?"Searching…":"Suche…"}</span>}</div>
     {cityError && <p className="page-error">{cityError}</p>}
-    {cityQuery.trim().length >= 2 ? <><h2>{en?"Search results":"Suchergebnisse"}</h2><div className="city-grid">{cityResults.map((item,i)=><button className="city-card" key={item.id || item.name+i} onClick={()=>selectCity(item)}><span className="city-card-icon"><Globe2/></span><strong>{item.name}</strong><small>{item.region ? item.region+", " : ""}{item.country}</small><span className="city-card-link">{en?"View weather":"Wetter ansehen"} <span>→</span></span></button>)}</div>{!citySearching && cityResults.length===0 && !cityError && <p>{en?"No cities found. Try another spelling.":"Keine Stadt gefunden. Versuche eine andere Schreibweise."}</p>}</>
-    : <><h2>{en?"Popular destinations":"Beliebte Städte"}</h2><div className="city-grid">{featuredCities.map(item=><button className="city-card" key={item.name} onClick={()=>selectCity(item)}><span className="city-card-icon"><MapPin/></span><strong>{item.name}</strong><small>{item.country}</small><span className="city-card-link">{en?"View live weather":"Live-Wetter ansehen"} <span>→</span></span></button>)}</div></>}
+    {cityQuery.trim().length >= 2 ? <><h2>{en?"Search results":"Suchergebnisse"}</h2><div className="city-grid">{cityResults.map((item,i)=><button className="city-card" key={item.id || item.name+i} onClick={()=>selectCity(item)}><span className="city-card-icon"><Globe2/></span><strong>{item.name}</strong><small>{item.region ? item.region+", " : ""}{localizeCountry(item.country, language)}</small><span className="city-card-link">{en?"View weather":"Wetter ansehen"} <span>→</span></span></button>)}</div>{!citySearching && cityResults.length===0 && !cityError && <p>{en?"No cities found. Try another spelling.":"Keine Stadt gefunden. Versuche eine andere Schreibweise."}</p>}</>
+    : <><h2>{en?"Popular destinations":"Beliebte Städte"}</h2><div className="city-grid">{featuredCities.map(item=><button className="city-card" key={item.name} onClick={()=>selectCity(item)}><span className="city-card-icon"><MapPin/></span><strong>{item.name}</strong><small>{localizeCountry(item.country, language)}</small><span className="city-card-link">{en?"View live weather":"Live-Wetter ansehen"} <span>→</span></span></button>)}</div></>}
   </section>;
 
   if (route === "weather") return <section className="content-page">
@@ -1073,7 +1080,7 @@ function App() {
   const en = language === "EN";
   const onBack = () => navigate("home");
   const tr = copy[language];
-  const cityCountry = tr.countries[city.country] || city.country;
+  const cityCountry = localizeCountry(city.country, language);
   const condition = weatherLoading ? (language === "EN" ? "Loading live weather…" : "Aktuelle Wetterdaten werden geladen…") : weatherError ? (language === "EN" ? "Weather unavailable" : "Wetter nicht verfügbar") : (tr.conditions[city.condition] || city.condition);
   const demoForecast = useMemo(() => city.sky === "rain"
     ? [{t:copy[language].nowTime,v:9,k:"rain"},{t:"15 Uhr",v:9,k:"rain"},{t:"18 Uhr",v:8,k:"cloud"},{t:"21 Uhr",v:7,k:"moon"},{t:"00 Uhr",v:6,k:"moon"}]
@@ -1091,7 +1098,7 @@ function App() {
       <div className="top-actions"><button className={"smart-bell" + (smartMomentsEnabled ? " is-on" : "")} onClick={toggleSmartMoments} aria-label={language === "EN" ? "Toggle Smart Moments" : "Smart Moments einschalten oder pausieren"} title={language === "EN" ? "Smart Moments" : "Smart Moments"}><Sparkles size={17}/></button><button className="language" onClick={switchLanguage} aria-label="Change language"><Globe2 size={16}/>{language}⌄</button><button className="icon-button" onClick={()=>setShowSearch(!showSearch)} aria-label="Stadt suchen"><Search/></button></div>
     </header>
 
-    {route === "home" && showSearch && <div className="search-popover"><Search size={18}/><input autoFocus value={query} onChange={e=>setQuery(e.target.value)} placeholder={tr.search}/><button onClick={()=>setShowSearch(false)}>{tr.close}</button>{query.trim().length >= 2 && <div className="search-results">{citySearchLoading && <p>{language === "EN" ? "Searching cities…" : "Städte werden gesucht…"}</p>}{citySearchError && <p>{citySearchError}</p>}{!citySearchLoading && !citySearchError && cityResults.map((c,i)=><button key={`${c.id || c.name}-${c.country}-${i}`} onClick={()=>chooseCity(c)}>{c.name}{c.region ? `, ${c.region}` : ""}, {c.country}</button>)}{!citySearchLoading && !citySearchError && cityResults.length===0 && <p>{language === "EN" ? "No cities found. Try another spelling." : "Keine Stadt gefunden. Versuche eine andere Schreibweise."}</p>}</div>}</div>}
+    {route === "home" && showSearch && <div className="search-popover"><Search size={18}/><input autoFocus value={query} onChange={e=>setQuery(e.target.value)} placeholder={tr.search}/><button onClick={()=>setShowSearch(false)}>{tr.close}</button>{query.trim().length >= 2 && <div className="search-results">{citySearchLoading && <p>{language === "EN" ? "Searching cities…" : "Städte werden gesucht…"}</p>}{citySearchError && <p>{citySearchError}</p>}{!citySearchLoading && !citySearchError && cityResults.map((c,i)=><button key={`${c.id || c.name}-${c.country}-${i}`} onClick={()=>chooseCity(c)}>{c.name}{c.region ? `, ${c.region}` : ""}, {localizeCountry(c.country, language)}</button>)}{!citySearchLoading && !citySearchError && cityResults.length===0 && <p>{language === "EN" ? "No cities found. Try another spelling." : "Keine Stadt gefunden. Versuche eine andere Schreibweise."}</p>}</div>}</div>}
 
     {route === "home" && <section className={`hero hero-${city.sky}${city.isDay === false ? " hero-night" : ""}`}>
       <WeatherScene sky={city.sky} isNight={city.isDay === false}/>
