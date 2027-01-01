@@ -728,6 +728,34 @@ function MysteryEnvelope({ language, city }) {
   </section>;
 }
 
+function CookieConsent({ language }) {
+  const [consent, setConsent] = useState(() => {
+    try { return localStorage.getItem("meteoriff-analytics-consent") || ""; }
+    catch { return ""; }
+  });
+  useEffect(() => {
+    if (consent === "accepted" && typeof window.loadMeteoriffAnalytics === "function") {
+      window.loadMeteoriffAnalytics();
+    }
+  }, [consent]);
+  const choose = value => {
+    try { localStorage.setItem("meteoriff-analytics-consent", value); } catch {}
+    setConsent(value);
+  };
+  if (consent) return null;
+  return <aside className="cookie-consent" role="dialog" aria-live="polite" aria-label={language === "EN" ? "Analytics preferences" : "Analyse-Einstellungen"}>
+    <div className="cookie-consent-copy">
+      <strong>{language === "EN" ? "Your privacy matters" : "Deine Privatsphäre ist wichtig"}</strong>
+      <p>{language === "EN" ? "METEORIFF uses optional Google Analytics to understand site usage. Analytics is only enabled if you accept." : "METEORIFF verwendet optional Google Analytics, um die Nutzung der Website zu verstehen. Die Analyse wird nur aktiviert, wenn du zustimmst."}</p>
+      <a href={language === "EN" ? "/en/privacy/" : "/de/datenschutz/"}>{language === "EN" ? "Privacy policy" : "Datenschutzerklärung"}</a>
+    </div>
+    <div className="cookie-consent-actions">
+      <button type="button" className="cookie-reject" onClick={() => choose("rejected")}>{language === "EN" ? "Reject" : "Ablehnen"}</button>
+      <button type="button" className="cookie-accept" onClick={() => choose("accepted")}>{language === "EN" ? "Accept analytics" : "Analyse erlauben"}</button>
+    </div>
+  </aside>;
+}
+
 function App() {
   const [city, setCity] = useState(cities[0]);
   const [query, setQuery] = useState("");
@@ -1161,6 +1189,7 @@ function App() {
     {panel && route === "home" && <section className="detail-panel"><button onClick={()=>{setPanel("");setNotice("");}}>{tr.close} ✕</button><h2>{panel==="Weather"?(language==="EN"?"Weather forecast":"Wettervorhersage"):panel==="Music"?(language==="EN"?"Weather soundtracks":"Wetter-Soundtracks"):panel==="Cities"?(language==="EN"?"Explore cities":"Städte entdecken"):(language==="EN"?"Daily mood":"Tages-Mood")}</h2>{notice && <p>{notice}</p>}{panel==="Cities" && cities.map(c=><button key={c.name} onClick={()=>{chooseCity(c);setPanel("");}}>{c.name}, {tr.countries[c.country]||c.country} · {c.temp}°C</button>)}{panel==="Weather" && <p>{city.name}: {forecast.map(x=>x.t+" "+x.v+"°").join(" · ")}</p>}{panel==="Music" && <p>{language==="EN"?"Selected soundtrack:":"Ausgewählter Soundtrack:"} {track.title}. {language==="EN"?"Open Music to play it.":"Öffne Musik, um ihn abzuspielen."}</p>}{panel==="Mood" && <><p>{moodMessages[moodIndex]}</p><button onClick={()=>setMoodIndex((moodIndex+1)%moodMessages.length)}>{language==="EN"?"Another mood":"Neuer Mood"}</button></>}</section>}
     {!["imprint","privacy","contact"].includes(route) && seoSections[language]?.[route] && <section className="seo-content" aria-labelledby="seo-content-title"><div className="seo-content-inner"><h2 id="seo-content-title">{language === "EN" ? "Discover more about METEORIFF" : "Mehr über METEORIFF entdecken"}</h2>{seoSections[language][route].map(([heading,body]) => <article className="seo-content-item" key={heading}><h3>{heading}</h3><p>{body}</p></article>)}</div></section>}
     {!["imprint","privacy","contact"].includes(route) && <section className="quick-discover" aria-label={language === "EN" ? "Explore METEORIFF" : "METEORIFF entdecken"}><div className="quick-discover-inner"><span className="experience-kicker">{language === "EN" ? "MAKE THE MOST OF YOUR DAY" : "MACH MEHR AUS DEINEM TAG"}</span><h2>{language === "EN" ? "Your next weather moment starts here." : "Dein nächster Wetter-Moment beginnt hier."}</h2><p>{language === "EN" ? "Check the forecast, discover a new city or find a soundtrack for the sky." : "Prüfe die Vorhersage, entdecke eine neue Stadt oder finde den passenden Soundtrack zum Himmel."}</p><div className="quick-discover-actions"><button type="button" onClick={() => navigate("weather")}>{language === "EN" ? "3-day forecast" : "3-Tage-Vorhersage"} <span>↗</span></button><button type="button" onClick={() => navigate("cities")}>{language === "EN" ? "Explore cities" : "Städte entdecken"} <span>↗</span></button><button type="button" onClick={() => navigate("music")}>{language === "EN" ? "Weather music" : "Wetter-Musik"} <span>↗</span></button></div><DailyWeatherQuiz language={language}/></div></section>}
+    <CookieConsent language={language}/>
   </main>;
 }
 
