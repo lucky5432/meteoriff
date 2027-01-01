@@ -4,10 +4,10 @@ import { Cloud, CloudMoon, CloudRain, CloudSun, Globe2, Headphones, Heart, MapPi
 import "./style.css";
 
 const cities = [
-  { name: "Zürich", country: "Schweiz", temp: 12, feel: 13, condition: "Sonnig", wind: 8, humidity: 52, mood: "Sunny Vibes", sky: "sunny" },
+  { name: "Zürich", country: "Switzerland", temp: 12, feel: 13, condition: "Sonnig", wind: 8, humidity: 52, mood: "Sunny Vibes", sky: "sunny" },
   { name: "London", country: "United Kingdom", temp: 9, feel: 7, condition: "Leichter Regen", wind: 14, humidity: 78, mood: "Rainy Day", sky: "rain" },
   { name: "Tokyo", country: "Japan", temp: 18, feel: 19, condition: "Wolkig", wind: 6, humidity: 61, mood: "Cloud Nine", sky: "cloud" },
-  { name: "Reykjavík", country: "Island", temp: 3, feel: 0, condition: "Schneeschauer", wind: 19, humidity: 83, mood: "Winter Dreams", sky: "snow" }
+  { name: "Reykjavík", country: "Iceland", temp: 3, feel: 0, condition: "Schneeschauer", wind: 19, humidity: 83, mood: "Winter Dreams", sky: "snow" }
 ];
 
 const tracks = {
@@ -34,7 +34,7 @@ const copy = {
     nav:["Home","Wetter","Musik","Städte","Mood"], now:"DAS WETTER JETZT",
     feel:"Gefühlte Temperatur", search:"Stadt suchen …", close:"Schliessen", noCity:"Keine Demo-Stadt gefunden.",
     conditions:{"Sonnig":"Sonnig","Leichter Regen":"Leichter Regen","Wolkig":"Wolkig","Schneeschauer":"Schneeschauer"},
-    countries:{"Schweiz":"Schweiz","United Kingdom":"Vereinigtes Königreich","Japan":"Japan","Island":"Island"},
+    countries:{"Schweiz":"Schweiz","Switzerland":"Schweiz","United Kingdom":"Vereinigtes Königreich","Japan":"Japan","Island":"Island","Iceland":"Island"},
     rain:"Auch Regentage haben ihren eigenen Soundtrack.", snow:"Draussen kalt. Drinnen voller Magie.",
     sunny:"Sonne im Gesicht. Lieblingssong im Ohr. Dein Moment.",
     hourly:"STUNDEN-ÜBERSICHT", days:"DIE NÄCHSTEN TAGE", nowTime:"Jetzt", weekDays:["Di","Mi","Do","Fr","Sa"],
@@ -45,7 +45,7 @@ const copy = {
     nav:["Home","Weather","Music","Cities","Mood"], now:"WEATHER RIGHT NOW",
     feel:"Feels like", search:"Search for a city …", close:"Close", noCity:"No demo city found.",
     conditions:{"Sonnig":"Sunny","Leichter Regen":"Light rain","Wolkig":"Cloudy","Schneeschauer":"Snow showers"},
-    countries:{"Schweiz":"Switzerland","United Kingdom":"United Kingdom","Japan":"Japan","Island":"Iceland"},
+    countries:{"Schweiz":"Switzerland","Switzerland":"Switzerland","United Kingdom":"United Kingdom","Japan":"Japan","Island":"Iceland","Iceland":"Iceland"},
     rain:"Even rainy days have their own soundtrack.", snow:"Cold outside. A little magic inside.",
     sunny:"Sun on your face. Your favourite song in your ears. Your moment.",
     hourly:"HOURLY FORECAST", days:"THE NEXT FEW DAYS", nowTime:"Now", weekDays:["Tue","Wed","Thu","Fri","Sat"],
