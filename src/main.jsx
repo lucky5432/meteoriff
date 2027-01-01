@@ -662,14 +662,15 @@ const mysteryMessagePools = {
 };
 
 function MysteryEnvelope({ language, city }) {
-  const [opened, setOpened] = useState(false);
+  const sharedMessage = new URLSearchParams(window.location.search).get("note");
+  const [opened, setOpened] = useState(() => Boolean(sharedMessage));
   const en = language === "EN";
   const day = (() => { const now = new Date(); return Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000); })();
   const sky = mysteryMessagePools[city?.sky] ? city.sky : "cloud";
   const style = day % 2 === 0 ? "fun" : "motivation";
   const pool = mysteryMessagePools[sky][style];
   const note = pool[Math.floor(day / 2) % pool.length];
-  const message = en ? note.en : note.de;
+  const message = sharedMessage || (en ? note.en : note.de);
   const openEnvelope = () => {
     if (!opened) {
       const audio = new Audio("/sounds/Sealed%20Sparkle.mp3");
@@ -680,7 +681,10 @@ function MysteryEnvelope({ language, city }) {
   };
   const shareNote = async () => {
     const text = "METEORIFF · " + message;
-    const url = "https://meteoriff.pages.dev/";
+    const shareUrl = new URL(window.location.href);
+    shareUrl.searchParams.set("note", message);
+    shareUrl.hash = "";
+    const url = shareUrl.toString();
     try {
       if (navigator.share) await navigator.share({ title: en ? "A little message for you · METEORIFF" : "Eine kleine Botschaft für dich · METEORIFF", text, url });
       else if (navigator.clipboard) { await navigator.clipboard.writeText(text + "\n\n" + url); }
