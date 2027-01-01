@@ -582,41 +582,120 @@ function DailyWeatherMoment({city,language}) {
 }
 
 
-const mysteryNotes = [
-  { de: "Heute musst du nicht alles schaffen. Ein kleiner Schritt reicht. ✨", en: "You don't have to do everything today. One small step is enough. ✨" },
-  { de: "Vielleicht wartet heute ein schöner Moment genau dort, wo du ihn nicht erwartest. 💛", en: "A beautiful moment may be waiting exactly where you least expect it. 💛" },
-  { de: "Atme tief durch. Du bist weiter gekommen, als du manchmal glaubst. 🌙", en: "Take a deep breath. You've come further than you sometimes realise. 🌙" },
-  { de: "Kleine Dinge können grosse Tage machen. Halte die Augen offen. 🌤️", en: "Little things can make a great day. Keep your eyes open. 🌤️" },
-  { de: "Deine Geschichte ist noch lange nicht fertig. Heute kommt eine neue Zeile dazu. ✍️", en: "Your story is far from finished. Today adds a new line. ✍️" },
-  { de: "Du darfst langsam gehen. Hauptsache, du gehst deinen Weg. 💫", en: "It's okay to move slowly. What matters is that you follow your own path. 💫" },
-  { de: "Ein Lächeln steht dir. Trag es heute ruhig etwas länger. 😊", en: "A smile suits you. Feel free to wear it a little longer today. 😊" }
-];
+const mysteryMessagePools = {
+  sunny: {
+    fun: [
+      {de:"Du hast heute grosse Pläne. Zumindest in deinem Kopf. Der erste Kaffee zählt bereits als Vorbereitung. ☕",en:"You have big plans today. At least in your head. The first coffee already counts as preparation. ☕"},
+      {de:"Du wirkst manchmal organisiert. Wir verraten niemandem, dass du innerlich gerade 17 Tabs offen hast. 😄",en:"You sometimes look organised. We won't tell anyone you actually have 17 tabs open in your mind. 😄"},
+      {de:"Ein bisschen Sonne, ein bisschen Chaos – und irgendwie bekommst du es meistens doch hin. ☀️",en:"A little sunshine, a little chaos – and somehow you usually make it work. ☀️"},
+      {de:"Du wolltest heute nur eine Sache erledigen. Mutig, diesen Plan so früh am Tag zu haben. 😉",en:"You planned to do just one thing today. Bold move, making that plan this early. 😉"},
+      {de:"Manchmal brauchst du keinen neuen Plan. Nur gute Musik und fünf Minuten, in denen dich niemand etwas fragt. 🎧",en:"Sometimes you don't need a new plan. Just good music and five minutes without anyone asking you anything. 🎧"},
+      {de:"Du kannst erstaunlich viel schaffen – besonders nachdem du aufgehört hast, alles gleichzeitig zu beginnen. 😅",en:"You can get surprisingly much done – especially once you stop starting everything at the same time. 😅"}
+    ],
+    motivation: [
+      {de:"Du siehst oft zuerst, was noch fehlt. Vergiss heute nicht, wie weit du bereits gekommen bist. ✨",en:"You often notice what is still missing first. Today, remember how far you've already come. ✨"},
+      {de:"Du musst nicht jeden überzeugen. Es reicht, wenn du deinem nächsten Schritt vertraust. 💛",en:"You don't have to convince everyone. It's enough to trust your next step. 💛"},
+      {de:"Vielleicht ist heute nicht der Tag für einen grossen Sprung. Ein ehrlicher kleiner Schritt zählt genauso. 🌱",en:"Maybe today isn't the day for a giant leap. One honest little step counts just as much. 🌱"},
+      {de:"Du darfst stolz auf Dinge sein, die niemand sonst bemerkt. Nicht jeder Fortschritt macht Lärm. 🌤️",en:"You can be proud of things nobody else notices. Not every kind of progress makes a noise. 🌤️"},
+      {de:"Du bist nicht zu spät für deinen eigenen Weg. Geh in deinem Tempo – aber gib dich nicht auf. 💫",en:"You're not too late for your own path. Move at your pace, but don't give up on yourself. 💫"},
+      {de:"Heute musst du nicht perfekt sein. Sei einfach da, probier es und gib dir selbst etwas Spielraum. ☀️",en:"You don't have to be perfect today. Show up, give it a try, and leave yourself a little room. ☀️"}
+    ]
+  },
+  rain: {
+    fun: [
+      {de:"Du hast vielleicht einen Plan für heute. Der Himmel hat offenbar einen anderen. Regenschirm-Teammeeting? ☔",en:"You may have a plan for today. The sky apparently has another one. Umbrella team meeting? ☔"},
+      {de:"Du bist nicht dramatisch. Du hast nur manchmal die emotionale Atmosphäre eines Films mit Regen am Fenster. 🎬",en:"You're not dramatic. Sometimes you just have the emotional atmosphere of a movie with rain on the window. 🎬"},
+      {de:"Heute ist ein guter Tag, um spontan gemütlich zu werden. Du darfst das als offizielle Erlaubnis verstehen. 🧦",en:"Today is a good day to get cosy spontaneously. Consider this your official permission. 🧦"},
+      {de:"Du wolltest frische Luft. Der Himmel hat das Konzept etwas zu wörtlich genommen. 🌧️",en:"You wanted some fresh air. The sky took that idea a little too literally. 🌧️"},
+      {de:"Manchmal ist dein grösster Erfolg, nicht auf jede Nachricht sofort zu antworten. Auch das ist Selbstfürsorge. 😄",en:"Sometimes your biggest achievement is not replying to every message instantly. That counts as self-care too. 😄"},
+      {de:"Deine Gedanken machen heute vielleicht Überstunden. Bitte erinnere sie daran, dass es keine Nachtzulage gibt. 🌙",en:"Your thoughts may be working overtime today. Please remind them there is no night-shift bonus. 🌙"}
+    ],
+    motivation: [
+      {de:"Nicht jeder graue Tag ist ein schlechter Tag. Manches wächst leise, auch wenn du es gerade nicht siehst. 🌱",en:"Not every grey day is a bad day. Some things grow quietly, even when you can't see them yet. 🌱"},
+      {de:"Du musst nicht so tun, als wäre alles leicht. Du darfst langsam machen und trotzdem weitergehen. 💙",en:"You don't have to pretend everything is easy. You can slow down and still keep moving. 💙"},
+      {de:"Wenn heute vieles offen bleibt, ist das kein Beweis für Stillstand. Manches braucht einfach Zeit. 💧",en:"If many things remain unresolved today, it doesn't mean you're standing still. Some things simply need time. 💧"},
+      {de:"Du hast schon Tage überstanden, von denen du dachtest, sie würden nie enden. Vergiss deine Stärke nicht. ✨",en:"You've made it through days you thought would never end. Don't forget your strength. ✨"},
+      {de:"Gönn dir dieselbe Geduld, die du anderen so selbstverständlich gibst. Auch du verdienst sie. 💛",en:"Give yourself the same patience you so freely offer others. You deserve it too. 💛"},
+      {de:"Ein schwieriger Moment ist nicht deine ganze Geschichte. Lass dem morgigen Kapitel noch Platz. 📖",en:"A difficult moment isn't your whole story. Leave some room for tomorrow's chapter. 📖"}
+    ]
+  },
+  cloud: {
+    fun: [
+      {de:"Du hast heute mehrere Gedanken gleichzeitig. Einer davon sucht seit zehn Minuten den Ausgang. ☁️",en:"You have several thoughts at once today. One of them has been looking for the exit for ten minutes. ☁️"},
+      {de:"Du bist manchmal schwer zu durchschauen. Nicht geheimnisvoll – du hast nur selbst noch nicht entschieden. 😅",en:"You're sometimes hard to figure out. Not mysterious – you just haven't made up your mind yet. 😅"},
+      {de:"Dein Kopf sagt: produktiv sein. Dein Körper sagt: erst einmal schauen, was es zu essen gibt. 🍪",en:"Your mind says: be productive. Your body says: let's first see what's available to eat. 🍪"},
+      {de:"Du kannst aus einer kleinen Entscheidung eine ausführliche Konferenz machen. Die Sitzung ist hiermit vertagt. 😉",en:"You can turn a tiny decision into a full conference. This meeting is now postponed. 😉"},
+      {de:"Vielleicht brauchst du heute Klarheit. Oder einen Snack. Die Forschung läuft noch. 🍫",en:"Maybe you need clarity today. Or a snack. Research is still ongoing. 🍫"},
+      {de:"Du bist nicht unentschlossen. Du prüfst nur gerne alle 46 Möglichkeiten. ☁️",en:"You're not indecisive. You just like to review all 46 possibilities. ☁️"}
+    ],
+    motivation: [
+      {de:"Nicht alles muss heute klar sein. Du darfst den nächsten Schritt gehen, auch wenn du das Ziel noch nicht siehst. 💫",en:"Not everything has to be clear today. You can take the next step even if you can't see the destination yet. 💫"},
+      {de:"Du musst nicht wissen, wie alles ausgeht, um heute etwas Gutes anzufangen. 🌤️",en:"You don't need to know how everything will turn out to begin something good today. 🌤️"},
+      {de:"Manchmal entsteht Mut nicht vor dem ersten Schritt, sondern erst während du ihn gehst. ✨",en:"Sometimes courage doesn't appear before the first step. It arrives while you're taking it. ✨"},
+      {de:"Gib deinen Gedanken etwas Raum, aber lass sie nicht jede Entscheidung für dich treffen. 💙",en:"Give your thoughts some space, but don't let them make every decision for you. 💙"},
+      {de:"Du darfst deine Meinung ändern. Wachstum bedeutet nicht, für immer derselbe Mensch zu bleiben. 🌱",en:"You're allowed to change your mind. Growth doesn't mean staying the same person forever. 🌱"},
+      {de:"Auch wenn dein Weg gerade unscharf wirkt: Du kannst trotzdem einen guten nächsten Schritt wählen. 🧭",en:"Even if your path looks blurry right now, you can still choose a good next step. 🧭"}
+    ]
+  },
+  snow: {
+    fun: [
+      {de:"Du hast heute zwei Modi: grosse Träume und unter einer Decke verschwinden. Beides ist verständlich. ❄️",en:"You have two modes today: big dreams and disappearing under a blanket. Both are understandable. ❄️"},
+      {de:"Du bist vielleicht ein bisschen stur. Aber immerhin nennt man das bei Bergen Standhaftigkeit. 🏔️",en:"You may be a little stubborn. At least when mountains do it, we call it resilience. 🏔️"},
+      {de:"Dein innerer Schweinehund trägt heute Schal und hat eine sehr überzeugende Ausrede. 🧣",en:"Your inner couch potato is wearing a scarf today and has a very convincing excuse. 🧣"},
+      {de:"Du brauchst keine grosse Abenteuerreise. Manchmal ist schon das Verlassen der warmen Wohnung ein Erfolg. 😄",en:"You don't need a grand adventure. Sometimes just leaving the warm house is an achievement. 😄"},
+      {de:"Du wirkst ruhig. In Wirklichkeit laufen in deinem Kopf wahrscheinlich die Winterspiele. 🥇",en:"You look calm. Meanwhile, your mind is probably hosting the Winter Olympics. 🥇"},
+      {de:"Heute darfst du langsam auftauen. Niemand erwartet von dir einen Hochgeschwindigkeitsstart. ☕",en:"You can take your time warming up today. Nobody expects a high-speed start from you. ☕"}
+    ],
+    motivation: [
+      {de:"Auch wenn gerade alles still wirkt, kann sich unter der Oberfläche schon etwas entwickeln. Vertraue deinem Prozess. ❄️",en:"Even when everything seems still, something may already be developing beneath the surface. Trust your process. ❄️"},
+      {de:"Du musst nicht schnell sein, um voranzukommen. Beständigkeit bringt dich weiter als Druck. 💙",en:"You don't have to be fast to make progress. Consistency takes you further than pressure. 💙"},
+      {de:"Manche deiner stärksten Seiten zeigen sich erst, wenn es schwierig wird. Unterschätze dich nicht. 🏔️",en:"Some of your strongest qualities only show up when things get difficult. Don't underestimate yourself. 🏔️"},
+      {de:"Du darfst dich ausruhen, ohne deinen Traum aufzugeben. Pause und Aufgeben sind nicht dasselbe. ✨",en:"You can rest without giving up on your dream. Resting and quitting are not the same thing. ✨"},
+      {de:"Ein ruhiger Fortschritt ist immer noch Fortschritt. Bleib freundlich zu dir und geh weiter. 🌟",en:"Quiet progress is still progress. Be kind to yourself and keep going. 🌟"},
+      {de:"Du hast mehr Ausdauer, als du dir an manchen Tagen zutraust. Heute reicht es, dranzubleiben. 💫",en:"You have more endurance than you give yourself credit for on some days. Today, simply keep going. 💫"}
+    ]
+  }
+};
 
-function MysteryEnvelope({ language }) {
+function MysteryEnvelope({ language, city }) {
   const [opened, setOpened] = useState(false);
   const en = language === "EN";
-  const note = mysteryNotes[Math.floor(Date.now() / 86400000) % mysteryNotes.length];
+  const day = (() => { const now = new Date(); return Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000); })();
+  const sky = mysteryMessagePools[city?.sky] ? city.sky : "cloud";
+  const style = day % 2 === 0 ? "fun" : "motivation";
+  const pool = mysteryMessagePools[sky][style];
+  const note = pool[Math.floor(day / 2) % pool.length];
   const message = en ? note.en : note.de;
+  const openEnvelope = () => {
+    if (!opened) {
+      const audio = new Audio("/sounds/Sealed%20Sparkle.mp3");
+      audio.volume = 0.72;
+      audio.play().catch(() => {});
+    }
+    setOpened(value => !value);
+  };
   const shareNote = async () => {
     const text = "METEORIFF · " + message;
+    const url = "https://meteoriff.pages.dev/";
     try {
-      if (navigator.share) await navigator.share({ title: "A little message for you · METEORIFF", text, url: location.href });
-      else { await navigator.clipboard.writeText(text + " " + location.href); }
+      if (navigator.share) await navigator.share({ title: en ? "A little message for you · METEORIFF" : "Eine kleine Botschaft für dich · METEORIFF", text, url });
+      else if (navigator.clipboard) { await navigator.clipboard.writeText(text + "\n\n" + url); }
+      else window.prompt(en ? "Copy your message:" : "Kopiere deine Botschaft:", text + "\n\n" + url);
     } catch {}
   };
   return <section className={"mystery-section" + (opened ? " is-open" : "")} aria-label="METEORIFF mystery message">
     <div className="mystery-heading"><span className="experience-kicker">✦ METEORIFF · A LITTLE MOMENT FOR YOU</span>
       <h2>{en ? "A little message for you" : "Eine kleine Botschaft für dich"}</h2>
-      <p>{en ? "Some words can make a moment feel special." : "Manchmal können ein paar Worte einen Moment besonders machen."}</p>
+      <p>{en ? "A little note, chosen for today's sky." : "Ein kleiner Brief – passend zum heutigen Himmel."}</p>
     </div>
-    <button type="button" className="mystery-envelope-button" onClick={() => setOpened(value => !value)} aria-expanded={opened}>
+    <button type="button" className="mystery-envelope-button" onClick={openEnvelope} aria-expanded={opened} aria-label={en ? (opened ? "Close your mystery letter" : "Open your mystery letter") : (opened ? "Geheimbrief schliessen" : "Geheimbrief öffnen")}>
       <span className="mystery-glow"/>
-      <span className="mystery-paper"><span className="mystery-paper-kicker">A NOTE FOR YOU</span><strong>{message}</strong><span className="mystery-paper-sign">— METEORIFF ✦</span></span>
+      <span className="mystery-paper"><span className="mystery-paper-kicker">{en ? "A NOTE FOR YOU" : "EINE NACHRICHT FÜR DICH"}</span><strong>{message}</strong><span className="mystery-paper-sign">— METEORIFF ✦</span></span>
       <img className="mystery-envelope-image" src="/images/mystery-envelope.png.PNG" alt={en ? "A sealed mystery envelope" : "Ein versiegelter geheimnisvoller Briefumschlag"} />
       <span className="mystery-seal" aria-hidden="true">✦</span>
     </button>
     <p className="mystery-hint">{opened ? (en ? "Your little message is waiting above." : "Deine kleine Botschaft wartet oben auf dich.") : (en ? "Tap the envelope to open your message" : "Tippe auf den Umschlag, um deine Botschaft zu öffnen")}</p>
-    {opened && <button type="button" className="mystery-share" onClick={shareNote}><Share2 size={16}/>{en ? "Share this message" : "Botschaft teilen"}</button>}
+    {opened && <button className="mystery-share" type="button" onClick={shareNote}><Share2 size={16}/>{en ? "Share this message" : "Botschaft teilen"}</button>}
   </section>;
 }
 
@@ -1014,7 +1093,7 @@ function App() {
       </div>
     </section>}
     {route === "home" && <DailyWeatherMoment city={city} language={language}/>}
-    {route === "home" && <MysteryEnvelope language={language}/>}
+    {route === "home" && <MysteryEnvelope language={language} city={city}/>}
     {route === "home" && <section className="home-experiences-section" aria-label={language === "EN" ? "Explore METEORIFF" : "METEORIFF entdecken"}>
       <div className="hero-experiences">
         <button className="experience-card experience-sound" onClick={()=>navigate("music")} style={{"--experience-cover":`url("${track.cover}")`}}>
