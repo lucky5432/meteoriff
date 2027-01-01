@@ -10,6 +10,12 @@ const cities = [
   { name: "Reykjavík", country: "Iceland", temp: 3, feel: 0, condition: "Schneeschauer", wind: 19, humidity: 83, mood: "Winter Dreams", sky: "snow" }
 ];
 
+const normalizeCityCountry = (name, country) => {
+  const normalizedName = String(name || "").trim().normalize("NFC").toLocaleLowerCase("de-CH");
+  if (normalizedName === "zürich" || normalizedName === "zurich") return "Switzerland";
+  return country || "";
+};
+
 const tracks = {
   sunny: { id: "sunrise", title: "Sunrise Above the Clouds", subtitle: "SUNRISE · MELODIC HOUSE", file: "/music/SUNRISE%20ABOVE%20THE%20CLOUDS.mp3", cover: "/covers/514CEE7F-20FF-48D0-B3F3-C209027BC8E0.png" },
   rain: { id: "rainfall", title: "Rainfall Memories", subtitle: "RAIN · ATMOSPHERIC CHILL", file: "/music/RAINFALL%20MEMORIES.mp3", cover: "/covers/BDDAFE3B-BFFE-4D53-8FD5-75CC4ED9A307.png" },
@@ -403,7 +409,7 @@ function FullPage({ route, language, city, setCity, forecast, weatherDays, weath
 
   const selectCity = (item) => {
     onSelectCity();
-    setCity({name:item.name,country:item.country,temp:0,feel:0,condition:"",wind:0,humidity:0,mood:"",sky:"sunny"});
+    setCity({name:item.name,country:normalizeCityCountry(item.name,item.country),temp:0,feel:0,condition:"",wind:0,humidity:0,mood:"",sky:"sunny"});
     window.history.pushState({}, "", language === "EN" ? "/en/weather/" : "/de/wetter/");
     window.dispatchEvent(new PopStateEvent("popstate"));
   };
@@ -1065,7 +1071,7 @@ function App() {
     ? [{t:copy[language].nowTime,v:3,k:"snow"},{t:"15 Uhr",v:2,k:"snow"},{t:"18 Uhr",v:1,k:"cloud"},{t:"21 Uhr",v:0,k:"moon"},{t:"00 Uhr",v:-1,k:"moon"}]
     : [{t:copy[language].nowTime,v:city.temp,k:"sun"},{t:"15 Uhr",v:city.temp+2,k:"sun"},{t:"18 Uhr",v:city.temp,k:"cloudsun"},{t:"21 Uhr",v:city.temp-3,k:"moon"},{t:"00 Uhr",v:city.temp-4,k:"moon"}], [city, language]);
   const forecast = weatherHourly.length ? weatherHourly : (weatherLoading || weatherError ? [] : demoForecast);
-  const chooseCity = c => { const nextCountry = c.country || c.region || city.country; if (c.name !== city.name || nextCountry !== city.country) { setWeatherLoading(true); setWeatherError(""); setWeatherHourly([]); setDecisionHours([]); setWeatherDays([]); setRainExpectedSoon(false); } setCity(previous => ({...previous, name:c.name, country:nextCountry})); setQuery(""); setCityResults([]); setCitySearchError(""); setShowSearch(false); };
+  const chooseCity = c => { const nextCountry = normalizeCityCountry(c.name, c.country || c.region || city.country); if (c.name !== city.name || nextCountry !== city.country) { setWeatherLoading(true); setWeatherError(""); setWeatherHourly([]); setDecisionHours([]); setWeatherDays([]); setRainExpectedSoon(false); } setCity(previous => ({...previous, name:c.name, country:nextCountry})); setQuery(""); setCityResults([]); setCitySearchError(""); setShowSearch(false); };
   const iconFor = k => k === "rain" ? <CloudRain/> : k === "cloud" ? <Cloud/> : k === "moon" ? <Moon/> : k === "snow" ? <Cloud/> : k === "cloudsun" ? <CloudSun/> : <Sun/>;
 
   return <main className="app-shell">
