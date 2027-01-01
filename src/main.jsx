@@ -4,7 +4,7 @@ import { Cloud, CloudMoon, CloudRain, CloudSun, Globe2, Headphones, Heart, MapPi
 import "./style.css";
 
 const cities = [
-  { name: "Zürich", country: "Switzerland", temp: 12, feel: 13, condition: "Sonnig", wind: 8, humidity: 52, mood: "Sunny Vibes", sky: "sunny" },
+  { name: "Zürich", country: "Switzerland", lat: 47.3769, lon: 8.5417, temp: 12, feel: 13, condition: "Sonnig", wind: 8, humidity: 52, mood: "Sunny Vibes", sky: "sunny" },
   { name: "London", country: "United Kingdom", temp: 9, feel: 7, condition: "Leichter Regen", wind: 14, humidity: 78, mood: "Rainy Day", sky: "rain" },
   { name: "Tokyo", country: "Japan", temp: 18, feel: 19, condition: "Wolkig", wind: 6, humidity: 61, mood: "Cloud Nine", sky: "cloud" },
   { name: "Reykjavík", country: "Iceland", temp: 3, feel: 0, condition: "Schneeschauer", wind: 19, humidity: 83, mood: "Winter Dreams", sky: "snow" }
@@ -14,6 +14,15 @@ const normalizeCityCountry = (name, country) => {
   const normalizedName = String(name || "").trim().normalize("NFC").toLocaleLowerCase("de-CH");
   if (normalizedName === "zürich" || normalizedName === "zurich") return "Switzerland";
   return country || "";
+};
+const normalizeCityCoordinates = (name, lat, lon) => {
+  const normalizedName = String(name || "").trim().normalize("NFC").toLocaleLowerCase("de-CH");
+  if (normalizedName === "zürich" || normalizedName === "zurich") return { lat: 47.3769, lon: 8.5417 };
+  return Number.isFinite(Number(lat)) && Number.isFinite(Number(lon)) ? { lat: Number(lat), lon: Number(lon) } : {};
+};
+const normalizeCityTimeZone = (name, timeZone) => {
+  const normalizedName = String(name || "").trim().normalize("NFC").toLocaleLowerCase("de-CH");
+  return normalizedName === "zürich" || normalizedName === "zurich" ? "Europe/Zurich" : (timeZone || "UTC");
 };
 
 const tracks = {
@@ -409,7 +418,7 @@ function FullPage({ route, language, city, setCity, forecast, weatherDays, weath
 
   const selectCity = (item) => {
     onSelectCity();
-    setCity({name:item.name,country:normalizeCityCountry(item.name,item.country),temp:0,feel:0,condition:"",wind:0,humidity:0,mood:"",sky:"sunny"});
+    setCity({name:item.name,country:normalizeCityCountry(item.name,item.country),...normalizeCityCoordinates(item.name,item.lat,item.lon),temp:0,feel:0,condition:"",wind:0,humidity:0,mood:"",sky:"sunny"});
     window.history.pushState({}, "", language === "EN" ? "/en/weather/" : "/de/wetter/");
     window.dispatchEvent(new PopStateEvent("popstate"));
   };
@@ -777,13 +786,15 @@ function App() {
       setWeatherDays([]);
       setRainExpectedSoon(false);
       try {
-        const response = await fetch(`/api/weather?city=${encodeURIComponent([city.name, city.country].filter(Boolean).join(", "))}&lang=${language.toLowerCase()}`);
+        const coordinates = normalizeCityCoordinates(city.name, city.lat, city.lon);
+        const weatherQuery = coordinates.lat != null && coordinates.lon != null ? `${coordinates.lat},${coordinates.lon}` : [city.name, city.country].filter(Boolean).join(", ");
+        const response = await fetch(`/api/weather?city=${encodeURIComponent(weatherQuery)}&lang=${language.toLowerCase()}`);
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "Wetterdaten konnten nicht geladen werden.");
         if (cancelled) return;
 
         const current = data.current;
-        if (data.location?.tz_id) setCityTimeZone(data.location.tz_id);
+        setCityTimeZone(normalizeCityTimeZone(city.name, data.location?.tz_id));
         const conditionText = current.condition?.text || "Unbekannt";
         const conditionLower = conditionText.toLowerCase();
         const sky = current.snow_cm > 0 || conditionLower.includes("snow") || conditionLower.includes("schnee") ? "snow"
@@ -800,7 +811,7 @@ function App() {
           : "sunrise";
         setCity(previous => ({
           ...previous,
-          country: data.location?.country || previous.country,
+          country: normalizeCityCountry(city.name, previous.country),
           temp: Math.round(current.temp_c),
           feel: Math.round(current.feelslike_c),
           condition: conditionText,
@@ -1071,7 +1082,7 @@ function App() {
     ? [{t:copy[language].nowTime,v:3,k:"snow"},{t:"15 Uhr",v:2,k:"snow"},{t:"18 Uhr",v:1,k:"cloud"},{t:"21 Uhr",v:0,k:"moon"},{t:"00 Uhr",v:-1,k:"moon"}]
     : [{t:copy[language].nowTime,v:city.temp,k:"sun"},{t:"15 Uhr",v:city.temp+2,k:"sun"},{t:"18 Uhr",v:city.temp,k:"cloudsun"},{t:"21 Uhr",v:city.temp-3,k:"moon"},{t:"00 Uhr",v:city.temp-4,k:"moon"}], [city, language]);
   const forecast = weatherHourly.length ? weatherHourly : (weatherLoading || weatherError ? [] : demoForecast);
-  const chooseCity = c => { const nextCountry = normalizeCityCountry(c.name, c.country || c.region || city.country); if (c.name !== city.name || nextCountry !== city.country) { setWeatherLoading(true); setWeatherError(""); setWeatherHourly([]); setDecisionHours([]); setWeatherDays([]); setRainExpectedSoon(false); } setCity(previous => ({...previous, name:c.name, country:nextCountry})); setQuery(""); setCityResults([]); setCitySearchError(""); setShowSearch(false); };
+  const chooseCity = c => { const nextCountry = normalizeCityCountry(c.name, c.country || c.region || city.country); if (c.name !== city.name || nextCountry !== city.country) { setWeatherLoading(true); setWeatherError(""); setWeatherHourly([]); setDecisionHours([]); setWeatherDays([]); setRainExpectedSoon(false); } setCity(previous => ({...previous, name:c.name, country:nextCountry, ...normalizeCityCoordinates(c.name, c.lat, c.lon)})); setQuery(""); setCityResults([]); setCitySearchError(""); setShowSearch(false); };
   const iconFor = k => k === "rain" ? <CloudRain/> : k === "cloud" ? <Cloud/> : k === "moon" ? <Moon/> : k === "snow" ? <Cloud/> : k === "cloudsun" ? <CloudSun/> : <Sun/>;
 
   return <main className="app-shell">
