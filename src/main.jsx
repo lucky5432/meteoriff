@@ -952,7 +952,7 @@ function App() {
     }
   };
   useEffect(() => {
-    if (!smartMomentsEnabled) return;
+    if (!smartMomentsEnabled || weatherLoading || weatherError) return;
     const checkMoment = () => {
       const parts = new Intl.DateTimeFormat("en-GB", { timeZone: cityTimeZone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date());
       const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
@@ -986,7 +986,7 @@ function App() {
     checkMoment();
     const timer = setInterval(checkMoment, 30000);
     return () => clearInterval(timer);
-  }, [smartMomentsEnabled, cityTimeZone, city.name, rainExpectedSoon, language]);
+  }, [smartMomentsEnabled, cityTimeZone, city.name, rainExpectedSoon, language, weatherLoading, weatherError]);
   useEffect(() => {
     if (!smartMoment) return;
     const timer = setTimeout(() => setSmartMoment(null), 12000);
@@ -1083,7 +1083,7 @@ function App() {
         {smartMoment && <div className={"smart-moment-toast smart-moment-" + smartMoment.kind} role="status"><button className="smart-moment-close" onClick={() => setSmartMoment(null)} aria-label={language === "EN" ? "Dismiss" : "Schliessen"}>×</button><span className="smart-moment-label"><Sparkles size={13}/> METEORIFF SMART MOMENT</span><strong>{smartMoment.title}</strong><p>{smartMoment.body}</p></div>}
         <div className="weather-copy">
           <button className="city-select" onClick={()=>setShowSearch(!showSearch)}><MapPin size={18}/>{city.name}, {cityCountry}<span>⌄</span></button>
-          <div className="now-label">{tr.now} <span className="live-dot"/>{weatherLoading ? (language === "EN" ? " UPDATING" : " LÄDT") : ""}<span className="city-local-clock">{language === "EN" ? "LOCAL TIME" : "ORTSZEIT"} {cityLocalTime}</span></div>{weatherError && <div className="weather-error">{weatherError}</div>}
+          <div className="now-label">{tr.now} <span className="live-dot"/>{weatherLoading ? (language === "EN" ? " UPDATING" : " LÄDT") : ""}<span className="city-local-clock">{language === "EN" ? "LOCAL TIME" : "ORTSZEIT"} {weatherLoading || weatherError ? "—" : cityLocalTime}</span></div>{weatherError && <div className="weather-error">{weatherError}</div>}
           <div className="temperature"><span className="weather-symbol">{iconFor(city.isDay === false ? (city.sky === "rain" ? "rain-night" : city.sky === "cloud" ? "cloud-night" : "moon") : city.sky)}</span><strong>{weatherLoading ? "…" : weatherError ? "—" : city.temp}°</strong><span className="degree">C</span></div>
           <div className="condition">{condition}</div>
           <div className="weather-meta"><span>{tr.feel} {weatherLoading || weatherError ? "—" : city.feel+"°C"}</span><i/> <span><Wind size={14}/> {weatherLoading || weatherError ? "—" : city.wind+" km/h"}</span><i/> <span><Droplets size={14}/> {weatherLoading || weatherError ? "—" : city.humidity+"%"}</span></div>
