@@ -38,7 +38,7 @@ const copy = {
     rain:"Auch Regentage haben ihren eigenen Soundtrack.", snow:"Draussen kalt. Drinnen voller Magie.",
     sunny:"Sonne im Gesicht. Lieblingssong im Ohr. Dein Moment.",
     hourly:"STUNDEN-ÜBERSICHT", days:"DIE NÄCHSTEN TAGE", nowTime:"Jetzt", weekDays:["Di","Mi","Do","Fr","Sa"],
-    actions:["Wetter-Soundtracks","Wetterkarte teilen","Tages-Mood & Sprüche","7-Tage-Prognose","Städte weltweit"],
+    actions:["Wetter-Soundtracks","Wetterkarte teilen","Tages-Mood & Sprüche","3-Tage-Prognose","Städte weltweit"],
     tagline:"Ein kleines bisschen Magie bei jedem Wetter."
   },
   EN: {
@@ -49,7 +49,7 @@ const copy = {
     rain:"Even rainy days have their own soundtrack.", snow:"Cold outside. A little magic inside.",
     sunny:"Sun on your face. Your favourite song in your ears. Your moment.",
     hourly:"HOURLY FORECAST", days:"THE NEXT FEW DAYS", nowTime:"Now", weekDays:["Tue","Wed","Thu","Fri","Sat"],
-    actions:["Weather soundtracks","Share weather card","Daily mood & quotes","7-day forecast","Cities worldwide"],
+    actions:["Weather soundtracks","Share weather card","Daily mood & quotes","3-day forecast","Cities worldwide"],
     tagline:"A little bit of magic in every kind of weather."
   }
 };
@@ -115,10 +115,11 @@ const featuredCities = [
 function MorningConcert({ language }) {
   const audioRef = useRef(null);
   const [playing, setPlaying] = useState(false);
+  const [concertStarted, setConcertStarted] = useState(false);
   const [audioError, setAudioError] = useState(false);
   const [isMorningWindow, setIsMorningWindow] = useState(() => {
     const now = new Date();
-    return now.getHours() >= 7 && (now.getHours() < 10 || (now.getHours() === 10 && now.getMinutes() < 40));
+    return now.getHours() >= 7 && now.getHours() < 10;
   });
   const [concertDay, setConcertDay] = useState(() => new Date().getDay());
 
@@ -131,6 +132,7 @@ function MorningConcert({ language }) {
       if (!visible && audioRef.current && !audioRef.current.paused) {
         audioRef.current.pause();
         setPlaying(false);
+        setConcertStarted(false);
       }
     };
     updateLocalTime();
@@ -149,6 +151,7 @@ function MorningConcert({ language }) {
     try {
       await audio.play();
       setAudioError(false);
+      setConcertStarted(true);
       setPlaying(true);
     } catch {
       setAudioError(true);
@@ -157,6 +160,7 @@ function MorningConcert({ language }) {
   };
   const stopConcert = () => {
     setPlaying(false);
+    setConcertStarted(false);
     if (audioRef.current) audioRef.current.pause();
   };
   if (!isMorningWindow) return null;
@@ -211,7 +215,7 @@ function MorningConcert({ language }) {
       <span className="concert-kicker">{kicker}</span>
       <h2>{heading}</h2>
       <p>{description}</p>
-      {playing && <div className="concert-mascot-display concert-mascot-enter">
+      {concertStarted && <div className={"concert-mascot-display" + (playing ? " concert-mascot-enter" : " concert-mascot-paused")}>
         <img className="concert-mascot-gif" src={mascot} alt={mascotAlt} />
       </div>}
       <button className="concert-play" type="button" onClick={toggle}><span>{playing ? "Ⅱ" : "▶"}</span>{playing ? (language === "EN" ? "Pause concert" : "Konzert pausieren") : (language === "EN" ? "Start the concert" : "Konzert starten")}</button>
@@ -757,6 +761,10 @@ function App() {
     const loadWeather = async () => {
       setWeatherLoading(true);
       setWeatherError("");
+      setWeatherHourly([]);
+      setDecisionHours([]);
+      setWeatherDays([]);
+      setRainExpectedSoon(false);
       try {
         const response = await fetch(`/api/weather?city=${encodeURIComponent(city.name)}&lang=${language.toLowerCase()}`);
         const data = await response.json();
@@ -1124,7 +1132,7 @@ function App() {
     {route !== "home" && !["imprint","privacy","contact"].includes(route) && <FullPage route={route} language={language} city={city} setCity={setCity} forecast={forecast} weatherDays={weatherDays} weatherLoading={weatherLoading} weatherError={weatherError} moodMessages={moodMessages} moodIndex={moodIndex} setMoodIndex={setMoodIndex} onBack={()=>navigate(route === "weather" && returnRoute === "cities" ? "cities" : "home")} onSelectCity={()=>setReturnRoute("cities")}/>}
     {panel && route === "home" && <section className="detail-panel"><button onClick={()=>{setPanel("");setNotice("");}}>{tr.close} ✕</button><h2>{panel==="Weather"?(language==="EN"?"Weather forecast":"Wettervorhersage"):panel==="Music"?(language==="EN"?"Weather soundtracks":"Wetter-Soundtracks"):panel==="Cities"?(language==="EN"?"Explore cities":"Städte entdecken"):(language==="EN"?"Daily mood":"Tages-Mood")}</h2>{notice && <p>{notice}</p>}{panel==="Cities" && cities.map(c=><button key={c.name} onClick={()=>{chooseCity(c);setPanel("");}}>{c.name}, {tr.countries[c.country]||c.country} · {c.temp}°C</button>)}{panel==="Weather" && <p>{city.name}: {forecast.map(x=>x.t+" "+x.v+"°").join(" · ")}</p>}{panel==="Music" && <p>{language==="EN"?"Audio tracks are not connected yet; playback is not available.":"Musikdateien sind noch nicht eingebunden; Wiedergabe ist noch nicht verfügbar."} {track.title}</p>}{panel==="Mood" && <><p>{moodMessages[moodIndex]}</p><button onClick={()=>setMoodIndex((moodIndex+1)%moodMessages.length)}>{language==="EN"?"Another mood":"Neuer Mood"}</button></>}</section>}
     {!["imprint","privacy","contact"].includes(route) && seoSections[language]?.[route] && <section className="seo-content" aria-labelledby="seo-content-title"><div className="seo-content-inner"><h2 id="seo-content-title">{language === "EN" ? "Discover more about METEORIFF" : "Mehr über METEORIFF entdecken"}</h2>{seoSections[language][route].map(([heading,body]) => <article className="seo-content-item" key={heading}><h3>{heading}</h3><p>{body}</p></article>)}</div></section>}
-    {!["imprint","privacy","contact"].includes(route) && <section className="quick-discover" aria-label={language === "EN" ? "Explore METEORIFF" : "METEORIFF entdecken"}><div className="quick-discover-inner"><span className="experience-kicker">{language === "EN" ? "MAKE THE MOST OF YOUR DAY" : "MACH MEHR AUS DEINEM TAG"}</span><h2>{language === "EN" ? "Your next weather moment starts here." : "Dein nächster Wetter-Moment beginnt hier."}</h2><p>{language === "EN" ? "Check the forecast, discover a new city or find a soundtrack for the sky." : "Prüfe die Vorhersage, entdecke eine neue Stadt oder finde den passenden Soundtrack zum Himmel."}</p><div className="quick-discover-actions"><button type="button" onClick={() => navigate("weather")}>{language === "EN" ? "7-day forecast" : "7-Tage-Vorhersage"} <span>↗</span></button><button type="button" onClick={() => navigate("cities")}>{language === "EN" ? "Explore cities" : "Städte entdecken"} <span>↗</span></button><button type="button" onClick={() => navigate("music")}>{language === "EN" ? "Weather music" : "Wetter-Musik"} <span>↗</span></button></div><DailyWeatherQuiz language={language}/></div></section>}
+    {!["imprint","privacy","contact"].includes(route) && <section className="quick-discover" aria-label={language === "EN" ? "Explore METEORIFF" : "METEORIFF entdecken"}><div className="quick-discover-inner"><span className="experience-kicker">{language === "EN" ? "MAKE THE MOST OF YOUR DAY" : "MACH MEHR AUS DEINEM TAG"}</span><h2>{language === "EN" ? "Your next weather moment starts here." : "Dein nächster Wetter-Moment beginnt hier."}</h2><p>{language === "EN" ? "Check the forecast, discover a new city or find a soundtrack for the sky." : "Prüfe die Vorhersage, entdecke eine neue Stadt oder finde den passenden Soundtrack zum Himmel."}</p><div className="quick-discover-actions"><button type="button" onClick={() => navigate("weather")}>{language === "EN" ? "3-day forecast" : "3-Tage-Vorhersage"} <span>↗</span></button><button type="button" onClick={() => navigate("cities")}>{language === "EN" ? "Explore cities" : "Städte entdecken"} <span>↗</span></button><button type="button" onClick={() => navigate("music")}>{language === "EN" ? "Weather music" : "Wetter-Musik"} <span>↗</span></button></div><DailyWeatherQuiz language={language}/></div></section>}
   </main>;
 }
 
