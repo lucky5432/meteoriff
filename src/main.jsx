@@ -1118,7 +1118,15 @@ function App() {
     : [{t:copy[language].nowTime,v:city.temp,k:"sun"},{t:"15 Uhr",v:city.temp+2,k:"sun"},{t:"18 Uhr",v:city.temp,k:"cloudsun"},{t:"21 Uhr",v:city.temp-3,k:"moon"},{t:"00 Uhr",v:city.temp-4,k:"moon"}], [city, language]);
   const forecast = weatherHourly.length ? weatherHourly : (weatherLoading || weatherError ? [] : demoForecast);
   const chooseCity = c => { const nextCountry = normalizeCityCountry(c.name, c.country || c.region || city.country); const nextCoordinates = normalizeCityCoordinates(c.name, c.lat, c.lon); if (c.name !== city.name || nextCountry !== city.country || nextCoordinates.lat !== city.lat || nextCoordinates.lon !== city.lon) { setWeatherLoading(true); setWeatherError(""); setWeatherHourly([]); setDecisionHours([]); setWeatherDays([]); setRainExpectedSoon(false); } setCity(previous => ({...previous, name:c.name, country:nextCountry, ...nextCoordinates})); setQuery(""); setCityResults([]); setCitySearchError(""); setShowSearch(false); };
-  const iconFor = k => k === "rain" ? <CloudRain/> : k === "cloud" ? <Cloud/> : k === "moon" ? <Moon/> : k === "snow" ? <Cloud/> : k === "cloudsun" ? <CloudSun/> : <Sun/>;
+  const iconFor = k => {
+    if (k === "rain" || k === "rain-night") return <CloudRain/>;
+    if (k === "cloud-night" || k === "snow-night") return <CloudMoon/>;
+    if (k === "cloud") return <Cloud/>;
+    if (k === "moon") return <Moon/>;
+    if (k === "snow") return <Cloud/>;
+    if (k === "cloudsun") return <CloudSun/>;
+    return <Sun/>;
+  };
 
   return <main className="app-shell">
     <header className="topbar">
@@ -1136,7 +1144,7 @@ function App() {
         <div className="weather-copy">
           <button className="city-select" onClick={()=>setShowSearch(!showSearch)}><MapPin size={18}/>{city.name}, {cityCountry}<span>⌄</span></button>
           <div className="now-label">{tr.now} <span className="live-dot"/>{weatherLoading ? (language === "EN" ? " UPDATING" : " LÄDT") : ""}<span className="city-local-clock">{language === "EN" ? "LOCAL TIME" : "ORTSZEIT"} {weatherLoading || weatherError ? "—" : cityLocalTime}</span></div>{weatherError && <div className="weather-error">{weatherError}</div>}
-          <div className="temperature"><span className="weather-symbol">{iconFor(city.isDay === false ? (city.sky === "rain" ? "rain-night" : city.sky === "cloud" ? "cloud-night" : "moon") : city.sky)}</span><strong>{weatherLoading ? "…" : weatherError ? "—" : city.temp}°</strong><span className="degree">C</span></div>
+          <div className="temperature"><span className="weather-symbol">{iconFor(city.isDay === false ? (city.sky === "rain" ? "rain-night" : city.sky === "cloud" ? "cloud-night" : city.sky === "snow" ? "snow-night" : "moon") : city.sky)}</span><strong>{weatherLoading ? "…" : weatherError ? "—" : city.temp}°</strong><span className="degree">C</span></div>
           <div className="condition">{condition}</div>
           <div className="weather-meta"><span>{tr.feel} {weatherLoading || weatherError ? "—" : city.feel+"°C"}</span><i/> <span><Wind size={14}/> {weatherLoading || weatherError ? "—" : city.wind+" km/h"}</span><i/> <span><Droplets size={14}/> {weatherLoading || weatherError ? "—" : city.humidity+"%"}</span></div>
         </div>
