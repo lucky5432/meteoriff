@@ -1,0 +1,38 @@
+# METEORIFF
+
+> METEORIFF is a weather and entertainment website combining city weather information, hourly forecasts, original weather-inspired music, and daily mood moments.
+
+## Main pages
+
+- [Home (English)](https://meteoriff.pages.dev/en/): Overview of METEORIFF's weather, music, and mood experience.
+- [Startseite (Deutsch)](https://meteoriff.pages.dev/de/): Übersicht über Wetter, Musik und tägliche Stimmungsmomente.
+- [Weather](https://meteoriff.pages.dev/en/weather/): Current weather information and available hourly and multi-day forecasts for a selected city.
+- [Wetter](https://meteoriff.pages.dev/de/wetter/): Aktuelle Wetterinformationen sowie verfügbare Stunden- und Mehrtagesprognosen für eine ausgewählte Stadt.
+- [Cities](https://meteoriff.pages.dev/en/cities/): Search for cities around the world and open their weather information.
+- [Städte](https://meteoriff.pages.dev/de/staedte/): Städte weltweit suchen und ihre Wetterinformationen entdecken.
+- [Music](https://meteoriff.pages.dev/en/music/): Original instrumental soundtracks inspired by different weather conditions.
+- [Musik](https://meteoriff.pages.dev/de/musik/): Eigene instrumentale Soundtracks, inspiriert von unterschiedlichen Wetterlagen.
+- [Mood](https://meteoriff.pages.dev/en/mood/): Daily mood messages and matching music.
+- [Stimmung](https://meteoriff.pages.dev/de/stimmung/): Tägliche Stimmungsgedanken und passende Musik.
+
+## Guides
+
+- [Hourly weather forecast guide](https://meteoriff.pages.dev/en/blog/hourly-weather-forecast/): How to understand an hourly weather forecast.
+- [Feels-like temperature guide](https://meteoriff.pages.dev/en/blog/feels-like-temperature/): What feels-like temperature means.
+- [Weather symbols guide](https://meteoriff.pages.dev/en/blog/weather-symbols-explained/): Explanations of common weather symbols.
+- [Blog (English)](https://meteoriff.pages.dev/en/blog/): Weather guides and explainers.
+- [Blog (Deutsch)](https://meteoriff.pages.dev/de/blog/): Wetterratgeber und Erklärungen.
+
+## Content and data notes
+
+- Weather information is requested for the location selected by the visitor and may vary by provider and data availability.
+- Forecasts can change and should be treated as general guidance, not as a guarantee or as safety-critical advice.
+- Music and mood features are entertainment content.
+- The website is available in English and German.
+
+## Discovery
+
+- [XML sitemap](https://meteoriff.pages.dev/sitemap.xml)
+- [Robots policy](https://meteoriff.pages.dev/robots.txt)
+- [Website](https://meteoriff.pages.dev/)
+
