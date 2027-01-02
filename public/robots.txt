@@ -1,4 +1,17 @@
 User-agent: *
 Allow: /
 
+# AI search crawlers
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
 Sitemap: https://meteoriff.pages.dev/sitemap.xml
