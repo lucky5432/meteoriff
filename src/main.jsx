@@ -1131,7 +1131,7 @@ function App() {
   return <main className="app-shell">
     <header className="topbar">
       <a className="brand" href="#" onClick={(e) => {e.preventDefault();navigate("home");}}><span className="brand-mark"><CloudSun size={30}/><Music2 size={17}/></span><span><strong>METEO<span>RIFF</span></strong><small>FEEL THE FORECAST. PLAY YOUR MOOD.</small></span></a>
-      <nav>{tr.nav.map((t,i)=><button key={t} className={route===navKeys[i]?"nav-active":""} onClick={()=>navigate(navKeys[i])}>{[<Sun/>,<Cloud/>,<Music2/>,<MapPin/>,<Smile/>][i]}<span>{t}</span></button>)}<a className="blog-nav-link" href={language === "EN" ? "/en/blog/" : "/de/blog/"}>Blog</a></nav>
+      <nav>{tr.nav.map((t,i)=><button key={t} className={route===navKeys[i]?"nav-active":""} onClick={()=>navigate(navKeys[i])}>{[<Sun/>,<Cloud/>,<Music2/>,<MapPin/>,<Smile/>][i]}<span>{t}</span></button>)}<a className="blog-nav-link" href={language === "EN" ? "/en/blog/" : "/de/blog/"}>Blog</a><a className="blog-nav-link" href="/widget/">Widget</a></nav>
       <div className="top-actions"><button className={"smart-bell" + (smartMomentsEnabled ? " is-on" : "")} onClick={toggleSmartMoments} aria-label={language === "EN" ? "Toggle Smart Moments" : "Smart Moments einschalten oder pausieren"} title={language === "EN" ? "Smart Moments" : "Smart Moments"}><Sparkles size={17}/></button><button className="language" onClick={switchLanguage} aria-label="Change language"><Globe2 size={16}/>{language}⌄</button><button className="icon-button" onClick={()=>setShowSearch(!showSearch)} aria-label="Stadt suchen"><Search/></button></div>
     </header>
 
