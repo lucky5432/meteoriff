@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Weather Widget Builder | METEORIFF</title>
+<meta name="description" content="Create a free METEORIFF weather widget for your website. Choose a city, language and style, preview it and copy the embed code.">
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:#07152d;color:#f5f8ff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#173b69,#07152d 60%,#040c1c);min-height:100vh}.wrap{max-width:1080px;margin:auto;padding:28px 20px 60px}.brand{color:#fff;text-decoration:none;font-weight:850;letter-spacing:1.5px;font-size:20px}.brand span{color:#ffc46e}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff20;padding-bottom:20px}.top a:last-child{color:#bcd7ff;text-decoration:none;font-size:14px}.hero{padding:46px 0 25px}.eyebrow{color:#83dfff;letter-spacing:2px;font-size:11px;font-weight:800}.hero h1{font-size:clamp(32px,5vw,50px);line-height:1.08;margin:12px 0}.hero p{color:#c1d0e6;max-width:650px;line-height:1.7}.layout{display:grid;grid-template-columns:1fr 1fr;gap:20px}.panel{border:1px solid #9ccaff35;background:#0b2140cc;border-radius:22px;padding:24px;box-shadow:0 16px 45px #0002}.panel h2{font-size:19px;margin:0 0 20px}.field{margin:0 0 17px}.field label{display:block;font-size:13px;color:#c8d8ef;margin-bottom:7px}.field input,.field select{width:100%;background:#07152d;color:white;border:1px solid #7898bd55;border-radius:11px;padding:13px;font:inherit;min-height:46px}.preview{background:#061329;border:1px dashed #83bfff55;border-radius:16px;padding:18px;display:grid;place-items:center;min-height:250px}.preview iframe{border:0;max-width:100%;border-radius:14px}.code{width:100%;min-height:128px;resize:vertical;background:#061329;color:#d8eaff;border:1px solid #7898bd55;border-radius:12px;padding:13px;font:12px/1.6 ui-monospace,monospace;margin-top:16px}.copy{margin-top:12px;border:0;border-radius:12px;padding:13px 18px;background:linear-gradient(110deg,#69d9ff,#9d9aff);color:#07152d;font-weight:800;cursor:pointer;width:100%}.note{color:#aebfd8;font-size:12px;line-height:1.6;margin-top:14px}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}.step{padding:16px;border-radius:15px;background:#ffffff09;border:1px solid #ffffff14;color:#c4d4e9;font-size:13px;line-height:1.5}.step b{display:block;color:#fff;margin-bottom:5px}.footer{color:#8da6c7;text-align:center;font-size:12px;margin-top:32px}@media(max-width:760px){.layout{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.panel{padding:19px}.hero{padding-top:34px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><a class="brand" href="/en/">METEO<span>RIFF</span></a><a href="/en/">Back to METEORIFF ↗</a></header>
+<section class="hero"><span class="eyebrow">FREE WEBSITE WIDGET</span><h1>Bring the weather to your website.</h1><p>Create a live weather widget in seconds. Choose a city, select a look and copy one small code snippet into your website. No account required.</p></section>
+<section class="layout">
+<div class="panel"><h2>Customize your widget</h2>
+<div class="field"><label for="city">City</label><input id="city" value="Zurich" maxlength="80" placeholder="e.g. London, Tokyo, New York"></div>
+<div class="field"><label for="lang">Widget language</label><select id="lang"><option value="en">English</option><option value="de">Deutsch</option></select></div>
+<div class="field"><label for="theme">Appearance</label><select id="theme"><option value="dark">Midnight blue</option><option value="light">Light</option></select></div>
+<div class="field"><label for="size">Widget size</label><select id="size"><option value="medium">Medium · 320 × 220</option><option value="compact">Compact · 300 × 150</option><option value="wide">Wide · 420 × 180</option></select></div>
+<p class="note">The widget loads current weather data from METEORIFF. Weather availability depends on the selected location and service availability.</p></div>
+<div class="panel"><h2>Live preview</h2><div class="preview"><iframe id="preview" title="METEORIFF weather widget preview" width="320" height="220" loading="lazy"></iframe></div><textarea class="code" id="code" readonly aria-label="Widget embed code"></textarea><button class="copy" id="copy">Copy embed code</button><p class="note" id="status" aria-live="polite">Paste the copied code into an HTML or embed block on your website.</p></div>
+</section>
+<section class="steps"><div class="step"><b>1. Customize</b>Choose the city, language and appearance.</div><div class="step"><b>2. Copy</b>Copy the generated iframe code.</div><div class="step"><b>3. Embed</b>Paste it into an HTML block on your website.</div></section>
+<footer class="footer">A little bit of magic in every kind of weather. · <a style="color:#a9d9ff" href="/en/">METEORIFF</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function update(){const city=$('city').value.trim()||'Zurich',lang=$('lang').value,theme=$('theme').value,size=$('size').value;const dims=size==='compact'?[300,150]:size==='wide'?[420,180]:[320,220];const src='/widget/embed.html?city='+encodeURIComponent(city)+'&lang='+lang+'&theme='+theme+'&size='+size;$('preview').src=src;$('preview').width=dims[0];$('preview').height=dims[1];$('code').value='<iframe src="https://meteoriff.pages.dev'+src+'" width="'+dims[0]+'" height="'+dims[1]+'" style="border:0;border-radius:16px;max-width:100%;" loading="lazy" title="Weather in '+city.replace(/"/g,'&quot;')+' by METEORIFF"></iframe>';}
+['city','lang','theme','size'].forEach(id=>$(id).addEventListener('input',update));$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('code').value);$('status').textContent='Copied! Paste the code into your website.';$('copy').textContent='Copied ✓';}catch{$('code').focus();$('code').select();$('status').textContent='Select and copy the code above.';}});update();
+</script></body></html>
